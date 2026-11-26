@@ -1,6 +1,7 @@
-// JSON-Sicherung: Abos, Einstellungen, Errungenschaften, Gehaltsangaben und eigene Listen (Version 3).
+// JSON-Sicherung: Abos, Einstellungen, Errungenschaften, Gehaltsangaben, eigene Listen und Einzelbuchungen (Version 3).
 // Sync-Zugangsdaten (z. B. Nextcloud-App-Passwort) gehören bewusst NICHT hinein – die Datei ist unverschlüsselt.
 // Ältere Sicherungen (Version 2: { subs }, Version 1: reines Array) werden weiterhin gelesen.
+import { mergeBookings } from "./budget.js";
 import { clean } from "./model.js";
 import { CURRENCIES } from "./constants.js";
 import { sanitizeIncome } from "./salary.js";
@@ -41,17 +42,18 @@ export function sanitizeAchievements(a) {
   return Object.keys(out).length ? out : null;
 }
 
-export function buildBackup({ subs, meta, settings, achievements, income, lists }, now = Date.now()) {
+export function buildBackup({ subs, meta, settings, achievements, income, lists, bookings }, now = Date.now()) {
   const inc = sanitizeIncome(income);
   if (inc) delete inc.changedAt;
   return {
     app: "abo-manager", version: BACKUP_VERSION, exportedAt: now, updatedAt: meta?.updatedAt || 0,
     subs, settings: sanitizeSettings(settings), achievements: sanitizeAchievements(achievements), income: inc,
-    lists: lists ? { items: normalizeLists(lists).items } : null
+    lists: lists ? { items: normalizeLists(lists).items } : null,
+    bookings: mergeBookings(bookings).filter(entry => !entry.removed)
   };
 }
 
-// Liefert { subs, settings, achievements, income, lists, version }; wirft bei unbrauchbaren Daten
+// Wirft bei unbrauchbaren Daten.
 export function parseBackup(data) {
   const list = Array.isArray(data) ? data : data?.subs;
   if (!Array.isArray(list)) throw new Error("Keine Abo-Liste gefunden.");
@@ -62,6 +64,7 @@ export function parseBackup(data) {
     settings: sanitizeSettings(obj.settings),
     achievements: sanitizeAchievements(obj.achievements),
     income: obj.income?.gross > 0 ? sanitizeIncome(obj.income) : null,
-    lists: obj.lists ? normalizeLists(obj.lists) : null
+    lists: obj.lists ? normalizeLists(obj.lists) : null,
+    bookings: mergeBookings(obj.bookings).filter(entry => !entry.removed)
   };
 }

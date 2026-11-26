@@ -374,6 +374,22 @@
   </form>
 </dialog>
 
+<dialog id="dlgBooking" aria-labelledby="bookingTitle">
+  <form class="box" id="bookingForm">
+    <div class="dhead"><h2 id="bookingTitle">Einmalige Buchung</h2><button type="button" class="btn small" id="bookingClose">Schließen</button></div>
+    <label>Art<select name="type"><option value="expense">Ausgabe</option><option value="income">Einnahme</option></select></label>
+    <label>Bezeichnung<input name="name" required maxlength="120" placeholder="z. B. Reparatur oder eBay-Verkauf"></label>
+    <div class="sal-row">
+      <label>Betrag (€)<input name="amount" type="number" required min="0.01" max="10000000" step="0.01" inputmode="decimal"></label>
+      <label>Datum<input name="date" type="date" required min="0100-01-01" max="9999-12-31"></label>
+    </div>
+    <div class="foot">
+      <button type="button" class="btn danger" id="bookingRemove" hidden>Löschen</button>
+      <button type="submit" class="btn primary">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Taschenrechner (lib/calc.js) -->
 <dialog id="dlgCalc">
   <form class="box calc" id="calcForm">

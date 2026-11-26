@@ -12,7 +12,8 @@ import { computeReminders as remindersFor } from "./lib/reminders.js";
 import { buildIcs } from "./lib/ics.js";
 import { analyzeStatement } from "./lib/bank.js";
 import { buildBackup, parseBackup } from "./lib/backup.js";
-import { mergeAch } from "./lib/merge.js";
+import { KEYS, mergeAch } from "./lib/merge.js";
+import { mergeBookings, monthlyBookings, normalizeBooking } from "./lib/budget.js";
 import { evaluate, formatNumber } from "./lib/calc.js";
 import { pushSupported, needsInstall, newPushKey, storeDeviceKey, currentSubscription, enablePush, disablePush, pushStatus, uploadSchedule, sendTest } from "./push.js";
 import { buildPushPlan } from "./lib/pushplan.js";
@@ -31,7 +32,7 @@ const KEY = "abo-manager-v1", META_KEY = "abo-manager-meta", SET_KEY = "abo-mana
 /* ================= Speicher ================= */
 // Private Daten (Abos, Einstellungen, Sync-Zugang) liegen verschlüsselt im Profil-Tresor (Vault),
 // alles andere (Wechselkurse, Benachrichtigungs-Merker) unverschlüsselt im localStorage.
-const PRIVATE_KEYS = ["abo-manager-v1", "abo-manager-meta", "abo-manager-settings", "abo-manager-sync", "abo-manager-achievements", "abo-manager-income", "abo-manager-lists", "abo-manager-push"];
+const PRIVATE_KEYS = Object.values(KEYS);
 const lsGet = (k, fb) => {
   if (PRIVATE_KEYS.includes(k)) return Vault.get(k, fb);
   try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch { return fb; }
@@ -44,6 +45,7 @@ const lsSet = (k, v) => {
 // Zustand; befüllt in loadState() (erst nach dem Entsperren ist der Tresor lesbar)
 let subs = [], meta = { updatedAt: 0 }, settings = {}, ratesInfo = null, rates = FALLBACK_RATES;
 let income = null;                  // Gehaltsangaben (lib/salary.js) oder null
+let bookings = [];
 let lists = emptyLists();           // eigene Listen: Bankkonten, Anbieter, Zahlungsmittel (lib/lists.js)
 let sort = { key: "next", dir: 1 };
 let editId = null;
@@ -145,6 +147,7 @@ function persist() { lsSet(KEY, subs); lsSet(META_KEY, meta); }
 function save() { meta.updatedAt = Date.now(); persist(); schedulePush(); schedulePlanUpload(); }
 // changedAt: beim Zusammenführen zweier Stände (Server-Sync) gewinnt die zuletzt geänderte Seite
 const saveSettings = () => { settings.changedAt = Date.now(); return lsSet(SET_KEY, settings); };
+const saveBookings = () => lsSet(KEYS.BOOKINGS, bookings);
 const saveLists = () => lsSet(LISTS_KEY, lists);
 // Entfernen speichert einen Merker statt nichts, damit der Abgleich das Gehalt nicht vom anderen Gerät zurückholt
 const saveIncome = () => lsSet(INCOME_KEY, income ? { ...income, changedAt: Date.now() } : { removed: true, changedAt: Date.now() });
@@ -653,33 +656,119 @@ const pctFmt = v => v.toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " 
 const fixedMonthlyEur = () => convert(view().filter(s => s.state === "active").reduce((a, s) => a + s.monthly, 0), settings.base, "EUR");
 function renderSalary(perMonth) {
   const el = $("#tSalary");
+  const month = budgetMonth || toISO(today()).slice(0, 7);
+  const monthly = monthlyBookings(bookings, month);
+  const bookingSection = renderBookings(month, monthly);
   const head = `<div class="tile-head"><span class="ic-c">${ICON.coins}</span><h2>Gehalt &amp; Budget</h2><span class="sub">pro Monat · Steuerjahr ${SALARY_YEAR}</span>
     <button class="btn small" data-salary>${income ? "Bearbeiten" : "Gehalt eintragen"}</button></div>`;
   if (!income || !(income.gross > 0)) {
-    el.innerHTML = head + `<div class="sal-empty"><p class="muted">Trag dein Bruttogehalt ein: ABOmination rechnet dein Netto aus – Lohnsteuer, Soli, Kirchensteuer und Sozialabgaben wie der Rechner des Finanzministeriums – und zeigt, wie viel nach Abos und Raten übrig bleibt.</p></div>`;
+    el.innerHTML = head + `<div class="sal-empty"><p class="muted">Trag dein Bruttogehalt ein: ABOmination rechnet dein Netto aus – Lohnsteuer, Soli, Kirchensteuer und Sozialabgaben wie der Rechner des Finanzministeriums – und zeigt, wie viel von deinem Monatsbudget übrig bleibt.</p></div>` + bookingSection;
     return;
   }
-  const m = calcSalary(income).month, fix = convert(perMonth, settings.base, "EUR"), { left } = leftover(m.net, fix);
+  const m = calcSalary(income).month, fix = perMonth === undefined ? fixedMonthlyEur() : convert(perMonth, settings.base, "EUR");
+  const recurringLeft = leftover(m.net, fix).left;
+  const left = recurringLeft + monthly.balance;
   const share = (v, of) => (of > 0 ? Math.round(v / of * 100) : 0) + " %";
-  const parts = [["tax", "Steuern", m.tax], ["sv", "Sozialabgaben", m.social], ["fix", "Abos & Raten", Math.min(fix, m.net)], ["rest", "Übrig", Math.max(0, left)]]
+  const parts = [["tax", "Steuern", m.tax], ["sv", "Sozialabgaben", m.social], ["fix", "Abos & Raten", Math.min(fix, m.net)], ["rest", "Übrig vor Einzelbuchungen", Math.max(0, recurringLeft)]]
     .filter(([, , v]) => v > 0.005);
   el.innerHTML = head + `
     <div class="sal-kpis">
       <div><div class="eyebrow">Brutto</div><div class="num-serif">${eur(m.gross)}</div></div>
       <div><div class="eyebrow">Netto</div><div class="num-serif">${eur(m.net)}</div><div class="muted small" style="margin-top:8px">${share(m.net, m.gross)} vom Brutto</div></div>
       <div><div class="eyebrow">Abos &amp; Raten</div><div class="num-serif">${eur(fix)}</div><div class="muted small" style="margin-top:8px">${share(fix, m.net)} vom Netto</div></div>
-      <div class="${left < 0 ? "neg" : "left"}"><div class="eyebrow">Übrig</div><div class="num-serif">${eur(left)}</div><div class="muted small" style="margin-top:8px">${left < 0 ? "Die Fixkosten übersteigen dein Netto" : share(left, m.net) + " vom Netto"}</div></div>
+      <div class="${left < 0 ? "neg" : "left"}"><div class="eyebrow">Restbudget</div><div class="num-serif">${eur(left)}</div><div class="muted small" style="margin-top:8px">${monthLabel(month)}</div></div>
     </div>
     <div class="mix-bar sal-bar">${parts.map(([c, l, v]) => `<i class="${c}" style="flex:${v.toFixed(2)}" title="${esc(l)}: ${esc(eur(v))}"></i>`).join("")}</div>
     <div class="mix-leg">${parts.map(([c, l, v]) => `<span><i class="${c}"></i>${esc(l)} ${esc(eur(v))}</span>`).join("")}</div>
-    ${settings.base !== "EUR" ? `<p class="muted small" style="margin-bottom:0">Gehalt in Euro; Abos aus ${esc(settings.base)} umgerechnet.</p>` : ""}`;
+    ${settings.base !== "EUR" ? `<p class="muted small" style="margin-bottom:0">Gehalt in Euro; Abos aus ${esc(settings.base)} umgerechnet.</p>` : ""}` + bookingSection;
 }
 $("#upcoming").addEventListener("click", e => {
   const b = e.target.closest(".up-toggle"); if (!b) return;
   const all = $("#upcoming").classList.toggle("all");
   b.textContent = all ? "Weniger anzeigen" : `Alle ${$("#upcoming").querySelectorAll(".up").length} Zahlungen anzeigen`;
 });
-$("#tSalary").addEventListener("click", e => { if (e.target.closest("[data-salary]")) openSalary(); });
+/* ================= Einmalige Einnahmen und Ausgaben ================= */
+const dlgBooking = $("#dlgBooking"), bookingForm = $("#bookingForm"), be = bookingForm.elements;
+const monthName = new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric" });
+const monthLabel = month => monthName.format(parseISO(month + "-01"));
+const signedEuro = value => (value > 0 ? "+" : "") + eur(value);
+let budgetMonth = "", bookingId = null;
+
+function renderBookings(month, { entries, income: extraIncome, expenses, balance }) {
+  const current = toISO(today()).slice(0, 7);
+  const months = [...new Set([current, month, ...bookings.filter(entry => !entry.removed).map(entry => entry.date.slice(0, 7))])].sort().reverse();
+  return `<section class="budget-bookings" aria-labelledby="bookingsHeading">
+    <div class="budget-head">
+      <h3 id="bookingsHeading">Einmalige Buchungen</h3>
+      <select id="bookingMonth" aria-label="Budgetmonat">${months.map(value => `<option value="${value}"${value === month ? " selected" : ""}>${esc(monthLabel(value))}</option>`).join("")}</select>
+      <button type="button" class="btn small" data-booking>＋ Buchung</button>
+    </div>
+    ${entries.length ? `<p class="muted small budget-totals">Einnahmen <b>${eur(extraIncome)}</b> · Ausgaben <b>${eur(expenses)}</b> · Saldo <b>${signedEuro(balance)}</b></p>
+      <ul class="budget-list">${entries.map(entry => `<li>
+        <div><strong>${esc(entry.name)}</strong><div class="muted small">${fmtDate(parseISO(entry.date))}</div></div>
+        <b class="budget-${entry.type}">${signedEuro(entry.cents / 100 * (entry.type === "income" ? 1 : -1))}</b>
+        <button type="button" class="btn small" data-booking="${entry.id}" aria-label="${esc(entry.name)} bearbeiten">Bearbeiten</button>
+      </li>`).join("")}</ul>` : '<p class="muted small budget-totals">In diesem Monat gibt es noch keine einmaligen Buchungen.</p>'}
+  </section>`;
+}
+
+function openBooking(id) {
+  const entry = bookings.find(item => item.id === id && !item.removed);
+  bookingId = entry?.id || null;
+  be.type.value = entry?.type || "expense";
+  be.name.value = entry?.name || "";
+  be.name.setCustomValidity("");
+  be.amount.value = entry ? entry.cents / 100 : "";
+  const date = toISO(today());
+  be.date.value = entry?.date || (budgetMonth && budgetMonth !== date.slice(0, 7) ? budgetMonth + "-01" : date);
+  $("#bookingRemove").hidden = !entry;
+  dlgBooking.showModal();
+  be.name.focus();
+}
+
+function storeBooking(entry) {
+  bookings = mergeBookings([entry], bookings);
+  saveBookings();
+  dlgBooking.close();
+  renderSalary();
+  ($(`[data-booking="${entry.id}"]`) || $('[data-booking=""]')).focus();
+}
+$("#tSalary").addEventListener("click", e => {
+  if (e.target.closest("[data-salary]")) openSalary();
+  const button = e.target.closest("[data-booking]");
+  if (button) openBooking(button.dataset.booking);
+});
+$("#tSalary").addEventListener("change", e => {
+  if (e.target.id !== "bookingMonth") return;
+  budgetMonth = e.target.value === toISO(today()).slice(0, 7) ? "" : e.target.value;
+  renderSalary();
+  $("#bookingMonth").focus();
+});
+be.name.addEventListener("input", () => be.name.setCustomValidity(""));
+bookingForm.addEventListener("submit", e => {
+  e.preventDefault();
+  if (!be.name.value.trim()) {
+    be.name.setCustomValidity("Gib eine Bezeichnung ein.");
+    be.name.reportValidity();
+    return;
+  }
+  const current = bookings.find(entry => entry.id === bookingId);
+  const entry = normalizeBooking({
+    id: bookingId || uid(), type: be.type.value, name: be.name.value,
+    cents: Math.round(be.amount.valueAsNumber * 100), date: be.date.value,
+    updatedAt: Math.max(Date.now(), (current?.updatedAt ?? 0) + 1)
+  });
+  if (!entry) return;
+  const month = entry.date.slice(0, 7);
+  budgetMonth = month === toISO(today()).slice(0, 7) ? "" : month;
+  storeBooking(entry);
+});
+$("#bookingClose").onclick = () => dlgBooking.close();
+$("#bookingRemove").onclick = () => {
+  const current = bookings.find(entry => entry.id === bookingId && !entry.removed);
+  if (!current || !confirm("Diese Buchung löschen?")) return;
+  storeBooking({ id: current.id, updatedAt: Math.max(Date.now(), current.updatedAt + 1), removed: true });
+};
 
 const dlgSal = $("#dlgSalary"), salForm = $("#salForm"), se = salForm.elements;
 se.state.innerHTML = Object.entries(STATES).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
@@ -717,7 +806,9 @@ function renderSalOut(v) {
   const sum = $("#salSum");
   if (!(v.gross > 0)) { out.innerHTML = `<p class="muted small" style="margin:0">Gib dein Bruttogehalt ein – das Ergebnis erscheint sofort hier.</p>`; sum.textContent = ""; return; }
   const r = calcSalary(v), m = r.month, y = r.year, fix = fixedMonthlyEur(), left = leftover(m.net, fix).left;
-  sum.innerHTML = `<span>Netto <b>${eur(m.net)}</b></span><span>Übrig <b>${eur(left)}</b></span>`;
+  const monthly = monthlyBookings(bookings, toISO(today()).slice(0, 7));
+  const currentLeft = left + monthly.balance;
+  sum.innerHTML = `<span>Netto <b>${eur(m.net)}</b></span><span>Restbudget <b>${eur(currentLeft)}</b></span>`;
   const row = (label, k, cls = "") => `<tr class="${cls}"><th>${label}</th><td>${eur(m[k])}</td><td>${eur(y[k])}</td></tr>`;
   const rate = x => (x ? ` <small>${pctFmt(x)}</small>` : "");
   const pkv = v.kv === "pkv";
@@ -731,7 +822,9 @@ function renderSalOut(v) {
     ${row("Sozialabgaben", "social", "sum")}
     ${row("Netto", "net", "net")}
     <tr class="sub"><th>Abos &amp; Raten</th><td>${eur(fix)}</td><td>${eur(fix * 12)}</td></tr>
-    <tr class="sum"><th>Übrig</th><td>${eur(left)}</td><td>${eur(left * 12)}</td></tr>
+    <tr class="sum"><th>Übrig vor Einzelbuchungen</th><td>${eur(left)}</td><td>${eur(left * 12)}</td></tr>
+    ${monthly.entries.length ? `<tr class="sub"><th>Einmalige Buchungen · aktueller Monat</th><td>${signedEuro(monthly.balance)}</td><td>—</td></tr>
+    <tr class="sum"><th>Restbudget · aktueller Monat</th><td>${eur(currentLeft)}</td><td>—</td></tr>` : ""}
   </tbody></table>`
     + (pkv && v.pkvSubsidy === null ? `<p class="muted small" style="margin:8px 0 0">Arbeitgeberzuschuss angenommen: ${eur(r.pkvSubsidy)} pro Monat.</p>` : "")
     + (r.notes.length ? `<ul class="sal-notes">${r.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : "");
@@ -1539,7 +1632,7 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 $("#btnExport").onclick = () => {
-  download(`abos-${toISO(today())}.json`, JSON.stringify(buildBackup({ subs, meta, settings, achievements: ach, income, lists }), null, 2), "application/json");
+  download(`abos-${toISO(today())}.json`, JSON.stringify(buildBackup({ subs, meta, settings, achievements: ach, income, lists, bookings }), null, 2), "application/json");
   ach.exportedJson = true; saveAch(); checkAchievements(subs, view());
 };
 $("#btnCsv").onclick = () => {
@@ -1557,7 +1650,7 @@ $("#fileImport").addEventListener("change", async e => {
   let b;
   try { b = parseBackup(JSON.parse(await file.text())); }
   catch { return alert("Datei konnte nicht gelesen werden. Erwartet wird eine JSON-Sicherung aus dieser App."); }
-  const extra = [b.settings && "Einstellungen werden übernommen", b.income && "Gehaltsangaben werden übernommen", "eigene Listen werden ergänzt", b.achievements && "Errungenschaften werden zusammengeführt"].filter(Boolean);
+  const extra = [b.settings && "Einstellungen werden übernommen", b.income && "Gehaltsangaben werden übernommen", b.bookings.length > 0 && "Einmalige Buchungen werden übernommen", "eigene Listen werden ergänzt", b.achievements && "Errungenschaften werden zusammengeführt"].filter(Boolean);
   if (confirm(`${b.subs.length} Abos importieren? Die aktuellen Daten (${subs.length}) werden ersetzt.${extra.length ? "\n" + extra.join(", ") + "." : ""}`)) applyBackup(b);
 });
 // Sicherung übernehmen: Abos ersetzen (ersetzte als gelöscht markieren), Einstellungen übernehmen, Errungenschaften zusammenführen
@@ -1568,6 +1661,12 @@ function applyBackup(b) {
   if (b.settings) { settings = { ...settings, ...b.settings }; saveSettings(); Vault.bump(); }
   if (b.achievements) { ach = mergeAch(ach, b.achievements); saveAch(); }
   if (b.income) { income = b.income; saveIncome(); }
+  if (b.bookings.length) {
+    const existing = new Map(bookings.map(entry => [entry.id, entry.updatedAt]));
+    const restored = b.bookings.map(entry => ({ ...entry, updatedAt: Math.max(now, (existing.get(entry.id) ?? 0) + 1) }));
+    bookings = mergeBookings(restored, bookings);
+    saveBookings();
+  }
   // Listen ergänzen: Einträge aus der Sicherung und alle Namen, die in den eingelesenen Abos stehen
   const before = lists;
   for (const it of b.lists?.items || []) lists = addItem(lists, it.type, it.name).lists;
@@ -1820,6 +1919,7 @@ function loadState() {
   const rawLists = lsGet(LISTS_KEY, null);
   lists = rawLists ? normalizeLists(rawLists) : seedFromSubs(subs);
   if (!rawLists && lists.items.length) saveLists();
+  bookings = mergeBookings(lsGet(KEYS.BOOKINGS, []));
   const inc = lsGet(INCOME_KEY, null);
   income = inc?.removed ? null : sanitizeIncome(inc);
   meta = Object.assign({ updatedAt: 0 }, lsGet(META_KEY, {}));

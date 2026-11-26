@@ -1,11 +1,12 @@
 // Zwei Tresor-Stände zusammenführen (z. B. Handy offline geändert, Browser gleichzeitig auch).
 // Abos pro Eintrag nach updatedAt, Löschungen über Grabsteine (meta.deleted), Einstellungen und Gehalt nach changedAt,
 // eigene Listen pro Eintrag (lib/lists.js), Errungenschaften vereinigt. Bei Gleichstand gewinnt der lokale Stand.
+import { mergeBookings } from "./budget.js";
 import { mergeLists } from "./lists.js";
 export const KEYS = {
   SUBS: "abo-manager-v1", META: "abo-manager-meta", SETTINGS: "abo-manager-settings",
   SYNC: "abo-manager-sync", ACH: "abo-manager-achievements", INCOME: "abo-manager-income",
-  LISTS: "abo-manager-lists", PUSH: "abo-manager-push"
+  LISTS: "abo-manager-lists", PUSH: "abo-manager-push", BOOKINGS: "abo-manager-bookings"
 };
 export const TOMBSTONE_DAYS = 180;
 
@@ -40,7 +41,7 @@ export function mergeAch(a, b) {
 }
 
 export function mergeData(local = {}, remote = {}, now = Date.now()) {
-  const { SUBS, META, SETTINGS, SYNC, ACH, INCOME, LISTS, PUSH } = KEYS;
+  const { SUBS, META, SETTINGS, SYNC, ACH, INCOME, LISTS, PUSH, BOOKINGS } = KEYS;
   const lm = local[META] || {}, rm = remote[META] || {};
   const deleted = {};
   for (const src of [lm.deleted, rm.deleted])
@@ -50,6 +51,7 @@ export function mergeData(local = {}, remote = {}, now = Date.now()) {
   out[META] = { ...rm, ...lm, updatedAt: Math.max(ts(lm.updatedAt), ts(rm.updatedAt)), deleted };
   for (const k of [SETTINGS, SYNC, INCOME, PUSH]) { const v = newer(local[k], remote[k]); if (v !== undefined) out[k] = v; }
   const a = mergeAch(local[ACH], remote[ACH]); if (a !== undefined) out[ACH] = a;
+  if (local[BOOKINGS] || remote[BOOKINGS]) out[BOOKINGS] = mergeBookings(local[BOOKINGS], remote[BOOKINGS]);
   if (local[LISTS] || remote[LISTS]) out[LISTS] = mergeLists(local[LISTS], remote[LISTS], now);
   return out;
 }
