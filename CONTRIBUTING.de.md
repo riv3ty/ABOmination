@@ -2,7 +2,7 @@
 
 [English](CONTRIBUTING.md) · **Deutsch**
 
-Danke für dein Interesse an ABOmination!
+Danke für dein Interesse an FineNance!
 
 ## Issues sind willkommen
 
@@ -12,7 +12,7 @@ Danke für dein Interesse an ABOmination!
 
 ## Pull Requests
 
-ABOmination ist öffentlich einsehbar, aber **keine Open-Source-Software** (privat kostenlos nutzbar, siehe [LICENSE](LICENSE)). Pull Requests werden nur nach vorheriger Absprache in einem Issue angenommen; mit dem Einreichen stimmst du zu, dass dein Beitrag gemäß den Projektbedingungen verwendet werden darf.
+FineNance ist öffentlich einsehbar, aber **keine Open-Source-Software** (privat kostenlos nutzbar, siehe [LICENSE](LICENSE)). Pull Requests werden nur nach vorheriger Absprache in einem Issue angenommen; mit dem Einreichen stimmst du zu, dass dein Beitrag gemäß den Projektbedingungen verwendet werden darf.
 
 Wenn wir eine Änderung abgesprochen haben:
 

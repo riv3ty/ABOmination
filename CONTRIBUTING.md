@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](CONTRIBUTING.de.md)
 
-Thanks for your interest in ABOmination!
+Thanks for your interest in FineNance!
 
 ## Issues are welcome
 
@@ -12,7 +12,7 @@ Thanks for your interest in ABOmination!
 
 ## Pull requests
 
-ABOmination is source-available but **not open source** (free for personal use, see [LICENSE](LICENSE)). Pull requests are only accepted after prior agreement in an issue; by submitting one you agree that your contribution may be used under the project's terms.
+FineNance is source-available but **not open source** (free for personal use, see [LICENSE](LICENSE)). Pull requests are only accepted after prior agreement in an issue; by submitting one you agree that your contribution may be used under the project's terms.
 
 If we agreed on a change:
 

@@ -22,7 +22,7 @@ body:
   - type: dropdown
     id: mode
     attributes:
-      label: How do you use ABOmination? / Wie nutzt du ABOmination?
+      label: How do you use FineNance? / Wie nutzt du FineNance?
       options:
         - Live demo (website)
         - Local profile (file / Windows launcher)

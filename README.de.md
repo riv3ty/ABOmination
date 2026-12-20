@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="web/public/icons/icon.svg" width="88" height="88" alt="ABOmination-Logo">
+  <img src="web/public/icons/icon.svg" width="88" height="88" alt="FineNance-Logo">
 </p>
 
-<h1 align="center">ABOmination</h1>
+<h1 align="center">FineNance</h1>
 
 <p align="center">
   <b>Jedes Abo. Jede Rate. Ein ruhiger Überblick.</b><br>
@@ -28,11 +28,11 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.webp">
-    <img src="docs/screenshots/dashboard-light.webp" alt="ABOmination-Dashboard: Monatssumme, Erinnerungen, anstehende Zahlungen" width="900">
+    <img src="docs/screenshots/dashboard-light.webp" alt="FineNance-Dashboard: Monatssumme, Erinnerungen, anstehende Zahlungen" width="900">
   </picture>
 </p>
 
-## Das kann ABOmination
+## Das kann FineNance
 
 - **Ehrliches Dashboard** – Monats- und Jahressumme, die nächsten 30 Tage als Zeitleiste, Kosten nach Kategorie und Bankkonto, mehrere Währungen mit EZB-Kursen – Kacheln nach Wunsch ein-, ausblenden und anordnen.
 - **Ratenkäufe richtig gerechnet** – Tilgungsplan, gezahlte und offene Zinsen, Restschuld und ein Simulator für Sondertilgungen.
@@ -84,7 +84,7 @@ docker compose exec app abo invite --note "ich"   # Einladungscode für das erst
 Reverse-Proxy-Beispiele (nginx, Caddy, Traefik, Nginx Proxy Manager), Backups und Updates: **[DEPLOYMENT.de.md](DEPLOYMENT.de.md)**.
 
 ### 3. Nur lokal
-Einmal bauen und `dist/index.html` öffnen – kein Server nötig. Die Daten bleiben verschlüsselt im Browser; optionaler Abgleich über einen Cloud-Ordner, Nextcloud, Google Drive oder OneNote ([SYNC.de.md](SYNC.de.md)). Unter Windows startet `Abo-Manager-starten.cmd` die App auf http://localhost:8765.
+Einmal bauen und `dist/index.html` öffnen – kein Server nötig. Die Daten bleiben verschlüsselt im Browser; optionaler Abgleich über einen Cloud-Ordner, Nextcloud, Google Drive oder OneNote ([SYNC.de.md](SYNC.de.md)). Unter Windows startet `FineNance-starten.cmd` die App auf http://localhost:8765.
 
 ```bash
 npm ci && npm run build
@@ -138,7 +138,7 @@ Alle Dokumente gibt es auf Deutsch und Englisch.
 <!-- support:start -->
 ## Unterstützen
 
-ABOmination ist für die private Nutzung kostenlos, ohne Werbung und Tracking. Wenn es dir Geld spart, kannst du die Weiterentwicklung unterstützen:
+FineNance ist für die private Nutzung kostenlos, ohne Werbung und Tracking. Wenn es dir Geld spart, kannst du die Weiterentwicklung unterstützen:
 
 <a href="https://github.com/sponsors/riv3ty"><img alt="GitHub Sponsors" src="https://img.shields.io/badge/GitHub%20Sponsors-EA4AAA?logo=githubsponsors&logoColor=white"></a>
 <a href="https://ko-fi.com/sudonoob"><img alt="Ko-fi" src="https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&logoColor=white"></a>

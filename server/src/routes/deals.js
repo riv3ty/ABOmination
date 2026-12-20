@@ -35,7 +35,7 @@ export default async function dealsRoutes(app, { fetchImpl = fetch, version }) {
     const hit = cache.get(pathPart), now = Date.now();
     if (hit && now - hit.at < (hit.missing ? TTL_MISSING : TTL)) return hit.items;
     try {
-      const r = await fetchImpl(BASE + pathPart, { headers: { "User-Agent": `ABOmination/${version} (+https://github.com/riv3ty/ABOmination)`, Accept: "application/rss+xml" }, signal: AbortSignal.timeout(8000), redirect: "follow" });
+      const r = await fetchImpl(BASE + pathPart, { headers: { "User-Agent": `FineNance/${version} (+https://github.com/riv3ty/ABOmination)`, Accept: "application/rss+xml" }, signal: AbortSignal.timeout(8000), redirect: "follow" });
       if (r.status === 404) { cache.set(pathPart, { at: now, items: [], missing: true }); return []; }
       if (!r.ok) throw new Error("HTTP " + r.status);
       const items = parseFeed(await r.text());

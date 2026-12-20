@@ -65,7 +65,7 @@ For a new tax year:
 2. Commit with a message like `Version X.Y.Z: …` – its body becomes the release notes.
 3. `git tag vX.Y.Z && git push origin main vX.Y.Z`
 
-The tag triggers `docker.yml` (images `X.Y.Z`, `X.Y`, `X`) and `release.yml` (GitHub release with notes, a generated changelog and the single-file app `abomination-X.Y.Z.html`). The tag must match `package.json`. For an existing tag without a release, run the *Release* workflow manually and enter the tag.
+The tag triggers `docker.yml` (images `X.Y.Z`, `X.Y`, `X`) and `release.yml` (GitHub release with notes, a generated changelog and the single-file app `finenance-X.Y.Z.html`). The tag must match `package.json`. For an existing tag without a release, run the *Release* workflow manually and enter the tag.
 
 ## Server without Docker
 

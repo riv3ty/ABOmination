@@ -2,7 +2,7 @@
 
 [English](ROADMAP.md) · **Deutsch** · Stand: 2026-10-30
 
-Wohin sich ABOmination entwickelt. Prioritäten können sich ändern – Ideen und Feedback gern in den [Issues](https://github.com/riv3ty/ABOmination/issues).
+Wohin sich FineNance entwickelt. Prioritäten können sich ändern – Ideen und Feedback gern in den [Issues](https://github.com/riv3ty/ABOmination/issues).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/roadmap/roadmap-de-dark.svg">
@@ -17,7 +17,7 @@ Wohin sich ABOmination entwickelt. Prioritäten können sich ändern – Ideen u
 - **Eigene Listen: Konten, Anbieter & Zahlungsmittel** – Bankkonten, Anbieter und Zahlungsmittel einmal anlegen und danach nur noch im Auswahlmenü wählen.
 - **Integrierter Taschenrechner** – Schnell nachrechnen, ohne die App zu verlassen – Ergebnis direkt ins Preisfeld übernehmen.
 - **Optimierte Handy-Ansicht** – Kompakte Kopfzeile, Abos als Karten statt Tabelle, Dialoge als Blatt von unten, größere Tippflächen.
-- **Website, Live-Demo & Newsletter** – ABOmination im Browser ausprobieren und das Projekt verfolgen.
+- **Website, Live-Demo & Newsletter** – FineNance im Browser ausprobieren und das Projekt verfolgen.
 - **Gehaltsrechner & Budget** – Brutto-Netto wie auf der Lohnabrechnung (amtlicher BMF-Lohnsteuer-Algorithmus 2026) – und was nach Abos und Raten übrig bleibt.
 - **Zahlungen als bereits bezahlt markieren** – Ein Klick in der Erinnerung – der nächste Termin rückt weiter, Raten zählen sofort, mit Rückgängig.
 - **Ende-zu-Ende-verschlüsselte Server-Konten** – Abgleich zwischen Geräten; der Server speichert nur verschlüsselte Daten. Konflikte werden pro Eintrag zusammengeführt.

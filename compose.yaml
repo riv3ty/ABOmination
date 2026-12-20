@@ -1,4 +1,4 @@
-# ABOmination auf dem Server (Anleitung: DEPLOYMENT.md)
+# FineNance auf dem Server (Anleitung: DEPLOYMENT.md)
 #   Start/Update:  docker compose pull && docker compose up -d   (fertiges Image von GHCR)
 #   Selbst bauen:  docker compose up -d --build                  (im geklonten Repo)
 #   Einladung:     docker compose exec app abo invite --note "Name"

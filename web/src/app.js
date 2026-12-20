@@ -78,7 +78,7 @@ const ACHIEVEMENTS = [
   { id: "sync", icon: "☁️", title: "Vernetzt", desc: "Cloud-Sync eingerichtet.", test: c => c.a.syncConnected },
   { id: "foreign-currency", icon: "🌍", title: "Weltbürger", desc: "Ein Abo in einer Fremdwährung angelegt.", test: c => c.foreignCurrency },
   { id: "pw-changed", icon: "🔐", title: "Sicherheitsbewusst", desc: "Das Passwort geändert.", test: c => c.a.pwChanged },
-  { id: "one-year", icon: "🕰️", title: "Ein Jahr dabei", desc: "Seit einem Jahr im ABOmination angemeldet.", test: c => c.profileAgeDays >= 365 }
+  { id: "one-year", icon: "🕰️", title: "Ein Jahr dabei", desc: "Seit einem Jahr bei FineNance angemeldet.", test: c => c.profileAgeDays >= 365 }
 ];
 function trackCancel(s) {
   ach.cancelled++;
@@ -662,7 +662,7 @@ function renderSalary(perMonth) {
   const head = `<div class="tile-head"><span class="ic-c">${ICON.coins}</span><h2>Gehalt &amp; Budget</h2><span class="sub">pro Monat · Steuerjahr ${SALARY_YEAR}</span>
     <button class="btn small" data-salary>${income ? "Bearbeiten" : "Gehalt eintragen"}</button></div>`;
   if (!income || !(income.gross > 0)) {
-    el.innerHTML = head + `<div class="sal-empty"><p class="muted">Trag dein Bruttogehalt ein: ABOmination rechnet dein Netto aus – Lohnsteuer, Soli, Kirchensteuer und Sozialabgaben wie der Rechner des Finanzministeriums – und zeigt, wie viel von deinem Monatsbudget übrig bleibt.</p></div>` + bookingSection;
+    el.innerHTML = head + `<div class="sal-empty"><p class="muted">Trag dein Bruttogehalt ein: FineNance rechnet dein Netto aus – Lohnsteuer, Soli, Kirchensteuer und Sozialabgaben wie der Rechner des Finanzministeriums – und zeigt, wie viel von deinem Monatsbudget übrig bleibt.</p></div>` + bookingSection;
     return;
   }
   const m = calcSalary(income).month, fix = perMonth === undefined ? fixedMonthlyEur() : convert(perMonth, settings.base, "EUR");
@@ -1085,7 +1085,7 @@ async function renderPush() {
   const info = $("#pushInfo"), btn = on => { $("#pushOn").hidden = on; $("#pushOff").hidden = !on; $("#pushTest").hidden = !on; };
   if (!pushSupported()) {
     info.textContent = needsInstall()
-      ? "Auf dem iPhone und iPad: ABOmination über „Teilen → Zum Home-Bildschirm“ installieren und Push dann in der installierten App aktivieren."
+      ? "Auf dem iPhone und iPad: FineNance über „Teilen → Zum Home-Bildschirm“ installieren und Push dann in der installierten App aktivieren."
       : "Dieser Browser unterstützt keine Push-Benachrichtigungen.";
     $("#pushOn").hidden = $("#pushOff").hidden = $("#pushTest").hidden = true;
     return;
@@ -1201,7 +1201,7 @@ function fileBackend() {
     },
     async connect() {
       if (!syncSupported) throw new Error("Dieser Browser unterstützt keine Sync-Datei (Chrome oder Edge nutzen).");
-      handle = await showSaveFilePicker({ suggestedName: "abo-manager-sync.json", types: [{ description: "ABOmination Sync-Datei", accept: { "application/json": [".json"] } }] });
+      handle = await showSaveFilePicker({ suggestedName: "abo-manager-sync.json", types: [{ description: "FineNance Sync-Datei", accept: { "application/json": [".json"] } }] });
       await idb.set(HANDLE_KEY(), handle);
     },
     async authorize() { if (await handle.requestPermission({ mode: "readwrite" }) !== "granted") throw new AuthError("Zugriff nicht erlaubt."); },
@@ -1278,7 +1278,7 @@ function gdriveBackend(c) {
     async connect() { await this.authorize(); await this.read(); },
     async authorize() {
       if (!c.clientId) throw new Error("Client-ID fehlt.");
-      if (location.protocol === "file:") throw new Error("Für Google Drive muss die App über http://localhost laufen (Abo-Manager-starten.cmd).");
+      if (location.protocol === "file:") throw new Error("Für Google Drive muss die App über http://localhost laufen (FineNance-starten.cmd).");
       await loadScript("https://accounts.google.com/gsi/client");
       await new Promise((res, rej) => {
         const tc = google.accounts.oauth2.initTokenClient({
@@ -1331,7 +1331,7 @@ function gdriveBackend(c) {
 /* ---- Microsoft-Anmeldung (OAuth-Code-Flow mit PKCE im Popup) ---- */
 async function msAuthorize(clientId) {
   if (!clientId) throw new Error("Anwendungs-ID fehlt.");
-  if (location.protocol === "file:") throw new Error("Für OneNote muss die App über http://localhost laufen (Abo-Manager-starten.cmd).");
+  if (location.protocol === "file:") throw new Error("Für OneNote muss die App über http://localhost laufen (FineNance-starten.cmd).");
   const rnd = n => b64url(crypto.getRandomValues(new Uint8Array(n)));
   const win = window.open("", "aboms", "width=520,height=700");   // sofort öffnen (Popup-Blocker), URL folgt
   if (!win) throw new AuthError("Popup blockiert – bitte Popups für diese Seite erlauben.");
@@ -1368,7 +1368,8 @@ async function msAuthorize(clientId) {
 /* ---- Anbieter 4: OneNote (Microsoft Graph) – Daten liegen auf einer Notizbuch-Seite ---- */
 function onenoteBackend(c) {
   const ts = { token: null, exp: 0 };
-  const TITLE = "ABOmination Sync", G = "https://graph.microsoft.com/v1.0/me/onenote/pages";
+  const TITLE = "FineNance Sync", G = "https://graph.microsoft.com/v1.0/me/onenote/pages";
+  const LEGACY_TITLE = "ABOmination Sync";
   let pageId = c.pageId || null;
   const gf = (url, opt) => bearer(ts, url, opt, "Microsoft");
   const summary = p => p.subs.length
@@ -1377,15 +1378,21 @@ function onenoteBackend(c) {
     : "<p>Keine Abos.</p>";
   const dataBlock = p => `<p>ABO-DATEN-BEGIN ${b64(JSON.stringify(p))} ABO-DATEN-ENDE</p>`;
   const pageHtml = p => `<!DOCTYPE html><html><head><title>${TITLE}</title></head><body>`
-    + `<p>Diese Seite wird automatisch vom ABOmination verwaltet. Bitte nicht bearbeiten.</p>`
+    + `<p>Diese Seite wird automatisch von FineNance verwaltet. Bitte nicht bearbeiten.</p>`
     + `<div data-id="abo-summary">${summary(p)}</div><div data-id="abo-data">${dataBlock(p)}</div></body></html>`;
   const remember = id => { pageId = id; c.pageId = id || ""; saveCfg(); };
   const find = async () => {
     if (pageId) return pageId;
-    const r = await gf(`${G}?$filter=${encodeURIComponent(`title eq '${TITLE}'`)}&$select=id&$top=1`);
-    if (!r.ok) throw new Error("OneNote: HTTP " + r.status);
-    remember((await r.json()).value?.[0]?.id || null);
-    return pageId;
+    for (const title of [TITLE, LEGACY_TITLE]) {
+      const r = await gf(`${G}?$filter=${encodeURIComponent(`title eq '${title}'`)}&$select=id&$top=1`);
+      if (!r.ok) throw new Error("OneNote: HTTP " + r.status);
+      const id = (await r.json()).value?.[0]?.id;
+      if (id) {
+        remember(id);
+        return id;
+      }
+    }
+    return null;
   };
   const create = async p => {
     const r = await gf(G, { method: "POST", headers: { "Content-Type": "text/html" }, body: pageHtml(p) });
@@ -1516,7 +1523,7 @@ async function initSync() {
 }
 
 /* ---- Oberfläche ---- */
-// Server-Konto: Status des Abgleichs mit dem ABOmination-Server
+// Server-Konto: Status des Abgleichs mit dem FineNance-Server
 const SRV_STATUS = { ok: ["Synchronisiert", "ok"], saving: ["Speichert …", ""], offline: ["Offline", "warn"], auth: ["Neu anmelden", "warn"], error: ["Sync-Fehler", "err"] };
 function renderServerSync() {
   const st = Vault.store, [label, cls] = SRV_STATUS[st.status] || SRV_STATUS.ok, b = $("#btnSync");
@@ -1538,7 +1545,7 @@ function syncForm(sel) {
   const local = location.protocol === "file:";
   const redirect = esc(location.origin + location.pathname);
   const warn = local && sel !== "file"
-    ? `<p class="warn">Die App ist gerade als Datei geöffnet. Für ${PROV_LABEL[sel]} bitte über <b>Abo-Manager-starten.cmd</b> starten (http://localhost:8765) – siehe SYNC.de.md.</p>` : "";
+    ? `<p class="warn">Die App ist gerade als Datei geöffnet. Für ${PROV_LABEL[sel]} bitte über <b>FineNance-starten.cmd</b> starten (http://localhost:8765) – siehe SYNC.de.md.</p>` : "";
   if (sel === "file") return `<p class="muted small">Wähle eine Datei in einem Ordner, den ein Sync-Programm abgleicht (OneDrive, Google Drive für Desktop, Nextcloud-Client, Dropbox …). Die App hält sie automatisch aktuell. Auf dem zweiten Gerät wählst du dieselbe Datei. Funktioniert in Chrome und Edge.</p>
     <div class="row-btns"><button class="btn small primary" data-sync="connect"${syncSupported ? "" : " disabled"}>Sync-Datei wählen …</button></div>`;
   if (sel === "nextcloud") return warn + `
@@ -1554,7 +1561,7 @@ function syncForm(sel) {
     <div class="row-btns"><button class="btn small primary" data-sync="connect">Mit Google verbinden</button></div>`;
   if (sel === "onenote") return warn + `
     <label>Anwendungs-(Client-)ID<input id="onId" placeholder="00000000-0000-0000-0000-000000000000" value="${d("onId", cfg.onenote.clientId)}"></label>
-    <p class="muted small">Redirect-URI (Plattform „Single-Page-Anwendung“): <b>${redirect}</b>. Die Daten werden auf einer Seite „ABOmination Sync“ in deinem Standard-Notizbuch gespeichert.</p>
+    <p class="muted small">Redirect-URI (Plattform „Single-Page-Anwendung“): <b>${redirect}</b>. FineNance verwendet deine bestehende Sync-Seite weiter oder legt „FineNance Sync“ in deinem Standard-Notizbuch an.</p>
     <div class="row-btns"><button class="btn small primary" data-sync="connect">Mit Microsoft verbinden</button></div>`;
   return "";
 }

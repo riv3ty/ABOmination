@@ -1,4 +1,4 @@
-# ABOmination Server-API
+# FineNance Server-API
 
 [English](API.md) · **Deutsch**
 

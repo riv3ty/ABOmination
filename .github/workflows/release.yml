@@ -45,14 +45,14 @@ jobs:
             echo '```'
             echo "Oder in \`.env\`: \`ABO_VERSION=$VER\`, dann \`docker compose pull && docker compose up -d\` – siehe [DEPLOYMENT.md](https://github.com/$GITHUB_REPOSITORY/blob/main/DEPLOYMENT.md)."
             echo
-            echo "**abomination-$VER.html**: die komplette App als einzelne Datei (lokaler Modus, im Browser öffnen)."
+            echo "**finenance-$VER.html**: die komplette App als einzelne Datei (lokaler Modus, im Browser öffnen)."
           } > notes.md
-          cp dist/index.html "abomination-$VER.html"
+          cp dist/index.html "finenance-$VER.html"
       - name: Release anlegen oder aktualisieren
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "abomination-$VER.html" --clobber
+            gh release upload "$TAG" "finenance-$VER.html" --clobber
           else
-            gh release create "$TAG" "abomination-$VER.html" --verify-tag --title "ABOmination $VER" \
+            gh release create "$TAG" "finenance-$VER.html" --verify-tag --title "FineNance $VER" \
               --notes-file notes.md --generate-notes --latest
           fi

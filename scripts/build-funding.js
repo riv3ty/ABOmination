@@ -28,8 +28,8 @@ fs.writeFileSync(path.join(REPO, ".github/FUNDING.yml"), yml);
 const section = lang => !P.length ? "" : [
   lang === "en" ? "## Support" : "## Unterstützen", "",
   lang === "en"
-    ? "ABOmination is free for personal use, without ads or tracking. If it saves you money, you can support its development:"
-    : "ABOmination ist für die private Nutzung kostenlos, ohne Werbung und Tracking. Wenn es dir Geld spart, kannst du die Weiterentwicklung unterstützen:",
+    ? "FineNance is free for personal use, without ads or tracking. If it saves you money, you can support its development:"
+    : "FineNance ist für die private Nutzung kostenlos, ohne Werbung und Tracking. Wenn es dir Geld spart, kannst du die Weiterentwicklung unterstützen:",
   "",
   P.map(p => `<a href="${p.url(f[p.key])}"><img alt="${p.name}" src="https://img.shields.io/badge/${p.badge}"></a>`).join("\n"),
   "",

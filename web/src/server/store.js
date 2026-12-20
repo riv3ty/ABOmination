@@ -25,7 +25,7 @@ export async function api(method, path, body, timeoutMs = 20000) {
   return j;
 }
 
-// Läuft die App auf einem ABOmination-Server? (Liefert dessen Konfiguration oder null)
+// Läuft die App auf einem FineNance-Server? (Liefert dessen Konfiguration oder null)
 export async function detectServer() {
   if (!/^https?:$/.test(location.protocol)) return null;
   try { const c = await api("GET", "/api/config", null, 4000); return c?.kdf ? c : null; } catch { return null; }

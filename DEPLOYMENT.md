@@ -1,4 +1,4 @@
-# Running ABOmination on your own server (Docker)
+# Running FineNance on your own server (Docker)
 
 **English** · [Deutsch](DEPLOYMENT.de.md)
 

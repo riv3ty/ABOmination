@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](SECURITY.de.md)
 
-ABOmination handles personal financial data, so security reports are taken seriously.
+FineNance handles personal financial data, so security reports are taken seriously.
 
 ## Reporting a vulnerability
 

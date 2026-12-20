@@ -1,5 +1,5 @@
 // Tresor: hält die entschlüsselten Daten des angemeldeten Profils nur im Speicher.
-// Zwei Modi: "local" (Profil in diesem Browser, localStorage) und "server" (Konto auf dem ABOmination-Server,
+// Zwei Modi: "local" (Profil in diesem Browser, localStorage) und "server" (Konto auf dem FineNance-Server,
 // Abgleich über ServerStore, verschlüsselte Offline-Kopie im localStorage).
 import { deriveLocalKey, seal, openBlob, toB64, fromB64, randomBytes } from "./cryptoutil.js";
 import { rget, rset, sleep } from "./storage.js";

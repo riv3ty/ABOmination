@@ -19,7 +19,7 @@ There are four options. The first one is the easiest and needs no credentials. T
 
 ## Start the app via http://localhost (for Google Drive, OneNote, Nextcloud)
 
-Double-click **`Abo-Manager-starten.cmd`** (Windows). It opens `http://localhost:8765/`. Keep the window open. The launcher is only reachable from this computer.
+Double-click **`FineNance-starten.cmd`** (Windows). It opens `http://localhost:8765/`. Keep the window open. The launcher is only reachable from this computer.
 
 **Important:** browsers store data per address. At `http://localhost:8765` the app starts empty.
 Move your data over once: in the previous address ⚙ → „Sicherung (JSON)“ (backup), then in the new one ⚙ → „Sicherung einlesen“ (import backup).
@@ -43,7 +43,7 @@ The access token is valid for about one hour; afterwards the app shows „Sync f
 4. "API permissions" → *Microsoft Graph* → Delegated → **Notes.ReadWrite**.
 5. Copy the "Application (client) ID" → in the app: ⚙ → Cloud-Sync → OneNote → paste → „Mit Microsoft verbinden“ (connect with Microsoft).
 
-The app creates a page **"ABOmination Sync"** in your default notebook. At the top there is a readable list of your subscriptions; below it a data block that the app reads and writes. Please don't edit it.
+The app keeps using any existing **"ABOmination Sync"** page. On first setup, it creates **"FineNance Sync"** in your default notebook. A readable list of your subscriptions appears at the top, with the sync data block below it. Please leave the data block intact.
 The token is valid for about one hour; afterwards use „Sync fortsetzen“ (resume sync).
 
 ## Nextcloud

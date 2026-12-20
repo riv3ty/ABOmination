@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# ABOmination: Web-App bauen, dann schlankes Laufzeit-Image mit Server + gebauter App
+# FineNance: Web-App bauen, dann schlankes Laufzeit-Image mit Server + gebauter App
 
 # --- 1) Web-App bauen (dist/index.html) ---
 FROM node:24-alpine AS build

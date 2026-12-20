@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](ROADMAP.de.md) · Last updated: 2026-10-30
 
-Where ABOmination is heading. Priorities can change – ideas and feedback are welcome in the [issues](https://github.com/riv3ty/ABOmination/issues).
+Where FineNance is heading. Priorities can change – ideas and feedback are welcome in the [issues](https://github.com/riv3ty/ABOmination/issues).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/roadmap/roadmap-en-dark.svg">
@@ -17,7 +17,7 @@ Where ABOmination is heading. Priorities can change – ideas and feedback are w
 - **Your own lists: accounts, providers & payment methods** – Create bank accounts, providers and payment methods once and pick them from a dropdown.
 - **Built-in calculator** – Quick calculations right in the app – results can be put straight into a price field.
 - **Mobile-friendly app** – Compact header, subscription cards instead of a table, dialogs as bottom sheets, bigger touch targets.
-- **Website, live demo & newsletter** – Try ABOmination in the browser and follow the project.
+- **Website, live demo & newsletter** – Try FineNance in the browser and follow the project.
 - **Salary calculator & budget** – Gross to net like a German payslip (official BMF wage-tax algorithm 2026) – and what's left after subscriptions and installments.
 - **Mark payments as already paid** – One click in the reminder – the next due date moves on, installments count immediately, with undo.
 - **End-to-end encrypted server accounts** – Sync across devices; the server only ever stores ciphertext. Conflicts are merged per entry.

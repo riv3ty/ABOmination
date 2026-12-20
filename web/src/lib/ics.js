@@ -15,7 +15,7 @@ export function buildIcs(list, settings, now = new Date()) {
     "BEGIN:VEVENT", `UID:${uidPart}@abo-manager`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${ymd(date)}`,
     `RRULE:${RR[cycle]}${count ? ";COUNT=" + count : ""}`, `SUMMARY:${t2(summary)}`, `DESCRIPTION:${t2(desc)}`, "TRANSP:TRANSPARENT",
     "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${t2(summary)}`, `TRIGGER:${trig(days)}`, "END:VALARM", "END:VEVENT"];
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ABOmination//DE", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Abos"];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FineNance//DE", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Abos"];
   for (const s of list.filter(x => x.state === "active")) {
     const next = s.next;
     lines.push(...ev(s.id + "-pay", next, s.cycle, `💳 ${s.name} – ${money(s.due, s.currency)}`,

@@ -2,7 +2,7 @@
 
 [English](SECURITY.md) · **Deutsch**
 
-ABOmination verarbeitet persönliche Finanzdaten – Hinweise auf Sicherheitslücken werden daher ernst genommen.
+FineNance verarbeitet persönliche Finanzdaten – Hinweise auf Sicherheitslücken werden daher ernst genommen.
 
 ## Sicherheitslücke melden
 

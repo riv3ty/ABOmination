@@ -83,5 +83,5 @@ export async function uploadSchedule(raw, plan) {
 }
 
 export async function sendTest(raw) {
-  return api("POST", "/api/push/test", { payload: await encryptPayload(raw, { t: "ABOmination", b: "Push-Benachrichtigungen funktionieren auf diesem Gerät.", tag: "test" }) });
+  return api("POST", "/api/push/test", { payload: await encryptPayload(raw, { t: "FineNance", b: "Push-Benachrichtigungen funktionieren auf diesem Gerät.", tag: "test" }) });
 }

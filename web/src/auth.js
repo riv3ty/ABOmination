@@ -30,7 +30,7 @@ function listHtml(users, accounts) {
   const loc = users.length || !server ? `<div class="eyebrow" style="margin-top:18px">Lokale Profile (nur dieser Browser)</div>
     <div class="au-users">${users.map(u => `<button class="au-user" data-login="${esc(u.id)}">${avatar(u.name, u.color)}<span>${esc(u.name)}</span></button>`).join("")}</div>
     <button class="btn" data-mode="create">＋ Neues lokales Profil</button>` : `<div class="au-links"><span></span><button type="button" data-mode="create">Nur lokal nutzen (ohne Server)</button></div>`;
-  return `<div class="au-card"><h1>ABOmination</h1><p class="muted" style="margin:0">Wer bist du?</p>${srv}${loc}</div>`;
+  return `<div class="au-card"><h1>FineNance</h1><p class="muted" style="margin:0">Wer bist du?</p>${srv}${loc}</div>`;
 }
 
 function render() {
@@ -50,7 +50,7 @@ function render() {
       <div class="au-links"><button type="button" data-mode="list">← Anderes Profil</button><button type="button" data-forgot="1">Passwort vergessen?</button></div></form>`;
   } else if (view.mode === "srv-login") {
     root.innerHTML = `<form class="au-card" id="auSrvLogin"><h1>Anmelden</h1>
-      <p class="muted" style="margin:0">${server ? "Konto auf diesem ABOmination-Server" : "Server nicht erreichbar – Anmeldung mit der Offline-Kopie"}</p>
+      <p class="muted" style="margin:0">${server ? "Konto auf diesem FineNance-Server" : "Server nicht erreichbar – Anmeldung mit der Offline-Kopie"}</p>
       <label>Name<input id="auName" maxlength="32" autocomplete="username" value="${esc(view.username || "")}"></label>
       <label>Passwort<input type="password" id="auPw" autocomplete="current-password"></label>
       <div class="au-err" id="auErr"></div>
@@ -229,10 +229,10 @@ $("#formPw").addEventListener("submit", async e => {
 export async function startAuth() {
   root.hidden = false;
   if (!(window.crypto && crypto.subtle)) {
-    root.innerHTML = `<div class="au-card"><h1>Nicht unterstützt</h1><p>Dieser Browser bzw. diese Adresse erlaubt keine Verschlüsselung (crypto.subtle). Öffne die App über <b>Abo-Manager-starten.cmd</b> (http://localhost:8765) oder per https.</p></div>`;
+    root.innerHTML = `<div class="au-card"><h1>Nicht unterstützt</h1><p>Dieser Browser bzw. diese Adresse erlaubt keine Verschlüsselung (crypto.subtle). Öffne die App über <b>FineNance-starten.cmd</b> (http://localhost:8765) oder per https.</p></div>`;
     return;
   }
-  root.innerHTML = `<div class="au-card"><h1>ABOmination</h1><p class="muted">Verbinde …</p></div>`;
+  root.innerHTML = `<div class="au-card"><h1>FineNance</h1><p class="muted">Verbinde …</p></div>`;
   server = await detectServer();
   render();
 }

@@ -19,7 +19,7 @@ Es gibt vier Wege. Der erste ist der einfachste und braucht keine Zugangsdaten.
 
 ## App über http://localhost starten (für Google Drive, OneNote, Nextcloud)
 
-Doppelklick auf **`Abo-Manager-starten.cmd`**. Das öffnet `http://localhost:8765/`. Das Fenster muss offen bleiben. Der Starter ist nur auf diesem Rechner erreichbar.
+Doppelklick auf **`FineNance-starten.cmd`**. Das öffnet `http://localhost:8765/`. Das Fenster muss offen bleiben. Der Starter ist nur auf diesem Rechner erreichbar.
 
 **Wichtig:** Der Browser speichert Daten pro Adresse. Unter `http://localhost:8765` ist die App zunächst leer.
 Übernimm deine Abos einmalig: in der alten Ansicht ⚙ → **Sicherung (JSON)**, in der neuen ⚙ → **Sicherung einlesen**.
@@ -43,7 +43,7 @@ Das Zugriffstoken gilt etwa 1 Stunde; danach zeigt die App „Sync fortsetzen“
 4. „API-Berechtigungen“ → *Microsoft Graph* → Delegiert → **Notes.ReadWrite**.
 5. „Anwendungs-(Client-)ID“ kopieren → in der App: ⚙ → Cloud-Sync → OneNote → einfügen → **Mit Microsoft verbinden**.
 
-Die App legt in deinem Standard-Notizbuch eine Seite **„ABOmination Sync“** an. Oben steht eine lesbare Liste deiner Abos; darunter ein Datenblock, den die App liest und schreibt. Bitte nicht bearbeiten.
+Die App verwendet eine bestehende Seite **„ABOmination Sync“** weiter. Bei der Ersteinrichtung legt sie **„FineNance Sync“** in deinem Standard-Notizbuch an. Oben steht eine lesbare Liste deiner Abos. Darunter liegt der Datenblock für den Abgleich. Bitte bearbeite ihn nicht.
 Das Token gilt etwa 1 Stunde; danach „Sync fortsetzen“.
 
 ## Nextcloud

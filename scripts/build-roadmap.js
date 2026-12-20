@@ -8,10 +8,10 @@ const REPO = path.resolve(import.meta.dirname, "..");
 const data = JSON.parse(fs.readFileSync(path.join(REPO, "docs/roadmap.json"), "utf8"));
 const MARK = { shipped: "✅", now: "🚧", next: "⏭️", later: "🗓️", exploring: "💡" };
 const T = {
-  en: { title: "Roadmap", intro: "Where ABOmination is heading. Priorities can change – ideas and feedback are welcome in the [issues](https://github.com/riv3ty/ABOmination/issues).",
+  en: { title: "Roadmap", intro: "Where FineNance is heading. Priorities can change – ideas and feedback are welcome in the [issues](https://github.com/riv3ty/ABOmination/issues).",
         updated: "Last updated", other: "**English** · [Deutsch](ROADMAP.de.md)", gen: "Generated from `docs/roadmap.json` – edit that file and run `npm run docs`.",
         alt: "Roadmap overview", svgUpdated: "Updated" },
-  de: { title: "Roadmap", intro: "Wohin sich ABOmination entwickelt. Prioritäten können sich ändern – Ideen und Feedback gern in den [Issues](https://github.com/riv3ty/ABOmination/issues).",
+  de: { title: "Roadmap", intro: "Wohin sich FineNance entwickelt. Prioritäten können sich ändern – Ideen und Feedback gern in den [Issues](https://github.com/riv3ty/ABOmination/issues).",
         updated: "Stand", other: "[English](ROADMAP.md) · **Deutsch**", gen: "Erzeugt aus `docs/roadmap.json` – dort ändern und `npm run docs` ausführen.",
         alt: "Roadmap-Übersicht", svgUpdated: "Stand" }
 };
@@ -72,7 +72,7 @@ export function roadmapSvg(lang, theme) {
     bottom = Math.max(bottom, y);
   });
   const H = bottom + 30;
-  parts.push(`<text x="${W - PAD}" y="${H - 10}" text-anchor="end" font-family="${FONT}" font-size="11" fill="${th.muted}">ABOmination · ${xml(T[lang].svgUpdated)} ${xml(data.updated)}</text>`);
+  parts.push(`<text x="${W - PAD}" y="${H - 10}" text-anchor="end" font-family="${FONT}" font-size="11" fill="${th.muted}">FineNance · ${xml(T[lang].svgUpdated)} ${xml(data.updated)}</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${xml(T[lang].alt)}">\n<title>${xml(T[lang].alt)}</title>\n${parts.join("\n")}\n</svg>\n`;
 }
 

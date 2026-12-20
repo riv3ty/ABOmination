@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="web/public/icons/icon.svg" width="88" height="88" alt="ABOmination logo">
+  <img src="web/public/icons/icon.svg" width="88" height="88" alt="FineNance logo">
 </p>
 
-<h1 align="center">ABOmination</h1>
+<h1 align="center">FineNance</h1>
 
 <p align="center">
   <b>Every subscription. Every installment. One calm overview.</b><br>
@@ -29,7 +29,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.webp">
-    <img src="docs/screenshots/dashboard-light.webp" alt="ABOmination dashboard: monthly total, reminders, upcoming payments" width="900">
+    <img src="docs/screenshots/dashboard-light.webp" alt="FineNance dashboard: monthly total, reminders, upcoming payments" width="900">
   </picture>
 </p>
 
@@ -139,7 +139,7 @@ Every document is available in English and German.
 <!-- support:start -->
 ## Support
 
-ABOmination is free for personal use, without ads or tracking. If it saves you money, you can support its development:
+FineNance is free for personal use, without ads or tracking. If it saves you money, you can support its development:
 
 <a href="https://github.com/sponsors/riv3ty"><img alt="GitHub Sponsors" src="https://img.shields.io/badge/GitHub%20Sponsors-EA4AAA?logo=githubsponsors&logoColor=white"></a>
 <a href="https://ko-fi.com/sudonoob"><img alt="Ko-fi" src="https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&logoColor=white"></a>

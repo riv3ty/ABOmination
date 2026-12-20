@@ -1,7 +1,7 @@
 // Service Worker: App auch ohne Netz starten.
 // Seite: zuerst Netz (Updates kommen sofort an), sonst Cache. Icons/Manifest: Cache zuerst.
 // /api/* wird nie zwischengespeichert – die Daten liegen verschlüsselt in der Offline-Kopie der App.
-const CACHE = "abomination-v2";
+const CACHE = "finenance-v1";
 const SHELL = ["./", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-192.png", "./icons/maskable-512.png", "./icons/favicon-32.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -58,7 +58,7 @@ self.addEventListener("push", e => {
   e.waitUntil((async () => {
     let msg;
     try { msg = e.data ? await decryptPayload(e.data.text()) : null; } catch { msg = null; }
-    const title = msg?.t || "ABOmination";
+    const title = msg?.t || "FineNance";
     await self.registration.showNotification(title, {
       body: msg?.b || "Du hast eine neue Erinnerung. Öffne die App für Details.",
       tag: msg?.tag || "abo", icon: "./icons/icon-192.png", badge: "./icons/favicon-32.png", data: { url: "./" }
