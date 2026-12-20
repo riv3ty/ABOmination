@@ -14,7 +14,8 @@ const legacyData = () => {                    // unverschlüsselte Daten aus fr�
   return Object.keys(d).length ? d : null;
 };
 const avatar = (name, color) => `<span class="au-av" style="background:${esc(color)}">${esc([...name][0].toUpperCase())}</span>`;
-const SERVER_COLOR = "#7c3aed";
+const SERVER_COLOR = "#164A3A";
+const brandMark = '<span class="brand-mark" role="img" aria-label="FineNance"></span>';
 const serverHooks = {
   getData: () => Vault.data,
   setData: d => Vault.applyRemote(d),
@@ -30,7 +31,7 @@ function listHtml(users, accounts) {
   const loc = users.length || !server ? `<div class="eyebrow" style="margin-top:18px">Lokale Profile (nur dieser Browser)</div>
     <div class="au-users">${users.map(u => `<button class="au-user" data-login="${esc(u.id)}">${avatar(u.name, u.color)}<span>${esc(u.name)}</span></button>`).join("")}</div>
     <button class="btn" data-mode="create">＋ Neues lokales Profil</button>` : `<div class="au-links"><span></span><button type="button" data-mode="create">Nur lokal nutzen (ohne Server)</button></div>`;
-  return `<div class="au-card"><h1>FineNance</h1><p class="muted" style="margin:0">Wer bist du?</p>${srv}${loc}</div>`;
+  return `<div class="au-card">${brandMark}<h1>FineNance</h1><p class="muted" style="margin:0">Wer bist du?</p>${srv}${loc}</div>`;
 }
 
 function render() {
@@ -43,13 +44,13 @@ function render() {
   if (view.mode === "list") root.innerHTML = listHtml(users, accounts);
   else if (view.mode === "login") {
     const u = users.find(x => x.id === view.id);
-    root.innerHTML = `<form class="au-card" id="auLogin"><div style="display:flex;align-items:center;gap:12px">${avatar(u.name, u.color)}<h1 style="margin:0">${esc(u.name)}</h1></div>
+    root.innerHTML = `<form class="au-card" id="auLogin">${brandMark}<div style="display:flex;align-items:center;gap:12px">${avatar(u.name, u.color)}<h1 style="margin:0">${esc(u.name)}</h1></div>
       <label>Passwort<input type="password" id="auPw" autocomplete="current-password"></label>
       <div class="au-err" id="auErr"></div>
       <button class="btn primary" style="width:100%" id="auGo">Entsperren</button>
       <div class="au-links"><button type="button" data-mode="list">← Anderes Profil</button><button type="button" data-forgot="1">Passwort vergessen?</button></div></form>`;
   } else if (view.mode === "srv-login") {
-    root.innerHTML = `<form class="au-card" id="auSrvLogin"><h1>Anmelden</h1>
+    root.innerHTML = `<form class="au-card" id="auSrvLogin">${brandMark}<h1>Anmelden</h1>
       <p class="muted" style="margin:0">${server ? "Konto auf diesem FineNance-Server" : "Server nicht erreichbar – Anmeldung mit der Offline-Kopie"}</p>
       <label>Name<input id="auName" maxlength="32" autocomplete="username" value="${esc(view.username || "")}"></label>
       <label>Passwort<input type="password" id="auPw" autocomplete="current-password"></label>
@@ -59,7 +60,7 @@ function render() {
     if (view.username) { root.querySelector("#auPw").focus(); return; }
   } else if (view.mode === "srv-register") {
     const legacy = !users.length && legacyData();
-    root.innerHTML = `<form class="au-card" id="auSrvReg"><h1>Registrieren</h1>
+    root.innerHTML = `<form class="au-card" id="auSrvReg">${brandMark}<h1>Registrieren</h1>
       <label>Name (3–32 Zeichen, zum Anmelden)<input id="auName" maxlength="32" autocomplete="username" placeholder="z. B. maciej"></label>
       <label>Passwort (mind. 10 Zeichen)<input type="password" id="auPw" autocomplete="new-password"></label>
       <label>Passwort wiederholen<input type="password" id="auPw2" autocomplete="new-password"></label>
@@ -74,7 +75,7 @@ function render() {
       <div class="au-links">${back}<button type="button" data-mode="srv-login">Schon registriert? Anmelden</button></div></form>`;
   } else {
     const first = !users.length && !accounts.length, legacy = !users.length && legacyData();
-    root.innerHTML = `<form class="au-card" id="auCreate"><h1>${first ? "Willkommen" : "Neues lokales Profil"}</h1>
+    root.innerHTML = `<form class="au-card" id="auCreate">${brandMark}<h1>${first ? "Willkommen" : "Neues lokales Profil"}</h1>
       ${legacy ? `<div class="au-note">Deine bisherigen Abos in diesem Browser werden in dieses Profil übernommen und ab jetzt verschlüsselt gespeichert.</div>` : ""}
       ${DEMO ? `<div class="au-note"><b>Demo:</b> Das Profil wird mit erfundenen Beispieldaten gefüllt. Alles bleibt ausschließlich in diesem Browser. Wähle ein beliebiges Passwort (mind. 8 Zeichen).</div>` : ""}
       <label>Name<input id="auName" maxlength="40" autocomplete="username" placeholder="z. B. Maciej"${DEMO ? ' value="Demo"' : ""}></label>
@@ -232,7 +233,7 @@ export async function startAuth() {
     root.innerHTML = `<div class="au-card"><h1>Nicht unterstützt</h1><p>Dieser Browser bzw. diese Adresse erlaubt keine Verschlüsselung (crypto.subtle). Öffne die App über <b>FineNance-starten.cmd</b> (http://localhost:8765) oder per https.</p></div>`;
     return;
   }
-  root.innerHTML = `<div class="au-card"><h1>FineNance</h1><p class="muted">Verbinde …</p></div>`;
+  root.innerHTML = `<div class="au-card">${brandMark}<h1>FineNance</h1><p class="muted">Verbinde …</p></div>`;
   server = await detectServer();
   render();
 }

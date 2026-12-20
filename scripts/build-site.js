@@ -98,7 +98,8 @@ for (const lang of LANGS) {
   if (legalReady) { render("impressum.html", lang); render("datenschutz.html", lang); }
 }
 for (const f of ["site.css", "site.js"]) fs.copyFileSync(path.join(REPO, "site", f), path.join(OUT, f));
-copyDir(path.join(REPO, "web/src/fonts"), path.join(OUT, "assets/fonts"), f => f.endsWith(".woff2"));
+fs.copyFileSync(path.join(REPO, "web/src/brand.css"), path.join(OUT, "brand.css"));
+copyDir(path.join(REPO, "web/src/fonts"), path.join(OUT, "assets/fonts"));
 copyDir(path.join(REPO, "web/public/icons"), path.join(OUT, "assets/icons"));
 copyDir(path.join(REPO, "docs/screenshots"), path.join(OUT, "assets/screenshots"));
 copyDir(path.join(REPO, "docs/roadmap"), path.join(OUT, "assets/roadmap"), f => f.endsWith(".svg"));

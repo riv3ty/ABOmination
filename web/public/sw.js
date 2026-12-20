@@ -1,8 +1,8 @@
 // Service Worker: App auch ohne Netz starten.
 // Seite: zuerst Netz (Updates kommen sofort an), sonst Cache. Icons/Manifest: Cache zuerst.
 // /api/* wird nie zwischengespeichert – die Daten liegen verschlüsselt in der Offline-Kopie der App.
-const CACHE = "finenance-v1";
-const SHELL = ["./", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-192.png", "./icons/maskable-512.png", "./icons/favicon-32.png", "./icons/apple-touch-icon.png"];
+const CACHE = "finenance-v2";
+const SHELL = ["./", "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-192.png", "./icons/maskable-512.png", "./icons/favicon-32.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

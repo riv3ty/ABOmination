@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FineNance</title>
 <meta name="description" content="Abos und Ratenzahlungen im Blick – Ende-zu-Ende-verschlüsselt.">
-<meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f0f11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F5EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14211C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FineNance">
 <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
@@ -22,7 +22,7 @@
 <div id="auth" hidden></div>
 <div class="wrap">
   <header class="nav">
-    <h1 class="brand"><span class="brand-mark" data-ic="calendar"></span><span class="brand-txt">FineNance</span></h1>
+    <h1 class="brand" aria-label="FineNance"><span class="brand-mark" aria-hidden="true"></span><span class="brand-txt">FineNance</span></h1>
     <div class="actions">
       <button class="btn" id="btnLock" title="Sperren und abmelden"><span class="ic" data-ic="lock"></span><span id="userName" class="lbl-m"></span></button>
       <button class="btn" id="btnAch" title="Errungenschaften"><span class="ic" data-ic="trophy"></span><span id="achCount"></span></button>
@@ -34,8 +34,6 @@
     </div>
   </header>
 
-  <div id="reminders"></div>
-
   <main class="bento">
     <div id="stats">
       <article class="tile t-hero reveal" id="tHero"></article>
@@ -43,6 +41,8 @@
       <article class="tile t-30 reveal" id="t30"></article>
       <article class="tile t-open reveal" id="tOpen" hidden></article>
     </div>
+
+    <div id="reminders"></div>
 
     <article class="tile t-salary reveal" id="tSalary"></article>
 

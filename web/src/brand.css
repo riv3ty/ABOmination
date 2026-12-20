@@ -1,0 +1,36 @@
+/* Gemeinsame Farbrollen und Schriftfamilien für App und Website. */
+:root {
+  --bg: #f7f5ef;
+  --text: #182a25;
+  --card: #fff;
+  --highlight: #deede5;
+  --accent: #164a3a;
+  --accent-text: #fff;
+  --ok: #246746;
+  --warn: #9a531d;
+  --bad: #a33144;
+  --muted: #52635b;
+  --line: color-mix(in srgb, var(--text) 12%, transparent);
+  --line-strong: color-mix(in srgb, var(--text) 30%, transparent);
+  --glass: color-mix(in srgb, var(--bg) 93%, transparent);
+  --glow: color-mix(in srgb, var(--accent) 25%, transparent);
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, var(--text));
+  --f-head: "Manrope", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14211c;
+    --text: #dde9e2;
+    --card: #20332a;
+    --highlight: #2b4639;
+    --accent: #a8d9c1;
+    --accent-text: #14211c;
+    --ok: #a8d9c1;
+    --warn: #f1bd86;
+    --bad: #f6a8b2;
+    --muted: #b0c2b8;
+    color-scheme: dark;
+  }
+}

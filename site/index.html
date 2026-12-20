@@ -10,7 +10,8 @@
 <meta property="og:locale" content="<!--en-->en_US<!--/en--><!--de-->de_DE<!--/de-->">
 <meta property="og:image" content="{{siteUrl}}assets/screenshots/dashboard-dark.webp">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0f0f11">
+<meta name="theme-color" content="#F7F5EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14211C" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="{{canonical}}">
 <link rel="alternate" hreflang="en" href="{{siteUrl}}">
 <link rel="alternate" hreflang="de" href="{{siteUrl}}de/">
@@ -26,7 +27,7 @@
 </head>
 <body>
 <header class="nav">
-  <a class="brand" href="#top"><img src="assets/icons/icon.svg" alt="" width="34" height="34"><span>FineNance</span></a>
+  <a class="brand" href="#top"><picture><source srcset="assets/icons/finenance-logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/icons/finenance-logo.svg" alt="FineNance" width="156" height="52"></picture></a>
   <nav class="links">
     <a href="#features"><span lang="en">Features</span><span lang="de">Funktionen</span></a>
     <a href="#privacy"><span lang="en">Privacy</span><span lang="de">Datenschutz</span></a>
@@ -45,26 +46,25 @@
 <main id="top">
   <section class="hero">
     <div class="hero-text">
-      <p class="eyebrow"><span lang="en">Subscriptions · Installments · Privacy</span><span lang="de">Abos · Ratenkäufe · Privatsphäre</span></p>
+      <p class="eyebrow"><span lang="en">Your subscriptions and installments at a glance</span><span lang="de">Deine Abos und Raten im Blick</span></p>
       <h1>
-        <span lang="en">Every subscription.<br>Every installment.<br><em>One calm overview.</em></span>
-        <span lang="de">Jedes Abo.<br>Jede Rate.<br><em>Ein ruhiger Überblick.</em></span>
+        <span lang="en">What do your subscriptions and installments cost each month?</span>
+        <span lang="de">Was kosten dich deine Abos und Raten jeden Monat?</span>
       </h1>
       <p class="lede">
-        <span lang="en">FineNance shows what really leaves your account every month – with reminders, cancellation deadlines, interest calculation and savings tips. Your data is encrypted on your device; even your own server can't read it.</span>
-        <span lang="de">FineNance zeigt, was wirklich jeden Monat abgeht – mit Erinnerungen, Kündigungsfristen, Zinsberechnung und Spartipps. Deine Daten werden auf deinem Gerät verschlüsselt; nicht einmal dein eigener Server kann sie lesen.</span>
+        <span lang="en">See what you pay for subscriptions and installments, when your next payment is due and how much of your take-home pay is left.</span>
+        <span lang="de">Mit FineNance siehst du, was du für Abos und Ratenkäufe zahlst, wann die nächste Zahlung fällig ist und wie viel nach diesen Ausgaben von deinem Netto bleibt.</span>
       </p>
       <div class="cta">
-        <a class="btn primary big" href="app/?demo"><span lang="en">Try it in your browser</span><span lang="de">Im Browser ausprobieren</span></a>
+        <a class="btn primary big" href="app/?demo"><span lang="en">Try the live demo</span><span lang="de">Live-Demo ausprobieren</span></a>
         <a class="btn big" href="#start"><span lang="en">Self-host with Docker</span><span lang="de">Selbst hosten mit Docker</span></a>
       </div>
-      <p class="fine"><span lang="en">Demo runs entirely in your browser with sample data – nothing is uploaded.</span><span lang="de">Die Demo läuft komplett in deinem Browser mit Beispieldaten – nichts wird hochgeladen.</span></p>
+      <p class="fine"><span lang="en">The demo uses sample data in your browser. Create a local demo profile to get started.</span><span lang="de">Mit Beispieldaten im Browser. Zum Start legst du ein lokales Demo-Profil an.</span></p>
     </div>
     <figure class="hero-shot frame">
-      <div class="frame-bar"><i></i><i></i><i></i></div>
       <picture>
-        <source srcset="assets/screenshots/dashboard-dark.webp" media="(prefers-color-scheme: dark)">
-        <img src="assets/screenshots/dashboard-light.webp" alt="FineNance dashboard with monthly total, reminders and upcoming payments" width="1440" height="1100">
+        <source srcset="assets/screenshots/month-dark.webp" media="(prefers-color-scheme: dark)">
+        <img src="assets/screenshots/month-light.webp" alt="<!--en-->FineNance dashboard showing the monthly total and next payment<!--/en--><!--de-->FineNance-Dashboard mit Monatssumme und nächster Zahlung<!--/de-->" width="1566" height="1308">
       </picture>
     </figure>
   </section>
@@ -74,40 +74,23 @@
     <h2><span lang="en">Everything you pay regularly – in one place.</span><span lang="de">Alles, was du regelmäßig zahlst – an einem Ort.</span></h2>
     <div class="bento">
       <article class="card wide">
-        <h3><span lang="en">Dashboard that tells the truth</span><span lang="de">Ein Dashboard, das ehrlich ist</span></h3>
+        <h3><span lang="en">Monthly costs</span><span lang="de">Monatliche Kosten</span></h3>
         <p><span lang="en">Monthly and yearly totals, the next 30 days on a timeline, spending by category and by bank account – in your main currency, with live exchange rates.</span>
            <span lang="de">Monats- und Jahressumme, die nächsten 30 Tage als Zeitleiste, Kosten nach Kategorie und Bankkonto – in deiner Hauptwährung, mit aktuellen Wechselkursen.</span></p>
       </article>
       <article class="card">
-        <h3><span lang="en">Installments & interest</span><span lang="de">Ratenkäufe & Zinsen</span></h3>
-        <p><span lang="en">Amortization schedule, remaining debt and an early-payoff simulator.</span><span lang="de">Tilgungsplan, Restschuld und ein Simulator für Sondertilgungen.</span></p>
-      </article>
-      <article class="card">
-        <h3><span lang="en">Never miss a deadline</span><span lang="de">Keine Frist verpassen</span></h3>
+        <h3><span lang="en">Payments & cancellation deadlines</span><span lang="de">Zahlungen & Kündigungsfristen</span></h3>
         <p><span lang="en">Reminders before payments and cancellation deadlines – as end-to-end encrypted push notifications with your own server, or as a calendar file.</span><span lang="de">Hinweise vor Zahlungen und Kündigungsfristen – als Ende-zu-Ende-verschlüsselte Push-Benachrichtigung mit eigenem Server oder als Kalenderdatei.</span></p>
       </article>
       <article class="card">
-        <h3><span lang="en">Import your bank statement</span><span lang="de">Kontoauszug importieren</span></h3>
-        <p><span lang="en">Recurring payments are detected automatically in CSV exports.</span><span lang="de">Wiederkehrende Zahlungen werden in CSV-Exporten automatisch erkannt.</span></p>
-      </article>
-      <article class="card">
-        <h3><span lang="en">Savings tips & deals</span><span lang="de">Spartipps & Angebote</span></h3>
-        <p><span lang="en">Rarely used or overlapping subscriptions, cheaper yearly plans, current MyDealz deals for your subscriptions and a price search for Idealo and Geizhals.</span><span lang="de">Selten genutzte oder überlappende Abos, günstigere Jahrestarife, aktuelle MyDealz-Deals zu deinen Abos und eine Preissuche für Idealo und Geizhals.</span></p>
+        <h3><span lang="en">Remaining debt & interest</span><span lang="de">Restschuld & Zinsen</span></h3>
+        <p><span lang="en">Amortization schedule, remaining debt and an early-payoff simulator.</span><span lang="de">Tilgungsplan, Restschuld und ein Simulator für Sondertilgungen.</span></p>
       </article>
       <article class="card wide">
-        <h3><span lang="en">Salary & what's left</span><span lang="de">Gehalt & was übrig bleibt</span></h3>
+        <h3><span lang="en">Remaining budget</span><span lang="de">Verbleibendes Budget</span></h3>
         <p><span lang="en">Enter your gross salary – FineNance calculates your net pay like a German payslip (official BMF wage-tax algorithm, church tax, social security) and shows what's left after subscriptions and installments.</span>
            <span lang="de">Bruttogehalt eintragen – FineNance rechnet das Netto wie auf der Lohnabrechnung (amtlicher BMF-Lohnsteuer-Algorithmus, Kirchensteuer, Sozialabgaben) und zeigt, was nach Abos und Raten übrig bleibt.</span></p>
       </article>
-      <article class="card">
-        <h3><span lang="en">Works everywhere</span><span lang="de">Läuft überall</span></h3>
-        <p><span lang="en">Installable app for Android, iOS and desktop – also offline. Native Android app planned.</span><span lang="de">Installierbare App für Android, iOS und Desktop – auch offline. Native Android-App geplant.</span></p>
-      </article>
-    </div>
-    <div class="gallery">
-      <figure class="frame"><img src="assets/screenshots/installments-light.webp" alt="Installment plans with progress, schedule and payoff simulator" loading="lazy"></figure>
-      <figure class="frame"><img src="assets/screenshots/insights-dark.webp" alt="Savings tips" loading="lazy"></figure>
-      <figure class="phone"><picture><source srcset="assets/screenshots/mobile-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/screenshots/mobile-light.webp" alt="FineNance on a phone" loading="lazy"></picture></figure>
     </div>
   </section>
 
@@ -121,6 +104,29 @@
         <p><span lang="en">The server only checks a separate login key and stores the encrypted vault. A database leak reveals nothing readable.</span><span lang="de">Der Server prüft nur einen getrennten Anmeldeschlüssel und speichert den verschlüsselten Tresor. Ein Datenbank-Leck verrät nichts Lesbares.</span></p></div>
       <div class="step"><b>3</b><h3><span lang="en">No tracking, no cloud lock-in</span><span lang="de">Kein Tracking, kein Cloud-Zwang</span></h3>
         <p><span lang="en">No analytics, no ads, no third-party fonts. Use it locally in your browser or on your own server.</span><span lang="de">Keine Analyse, keine Werbung, keine fremden Schriften. Nutze es lokal im Browser oder auf deinem eigenen Server.</span></p></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="more">
+    <h2 id="more"><span lang="en">More for your everyday finances</span><span lang="de">Mehr für deinen Finanzalltag</span></h2>
+    <div class="bento">
+      <article class="card">
+        <h3><span lang="en">Import your bank statement</span><span lang="de">Kontoauszug importieren</span></h3>
+        <p><span lang="en">Recurring payments are detected automatically in CSV exports.</span><span lang="de">Wiederkehrende Zahlungen werden in CSV-Exporten automatisch erkannt.</span></p>
+      </article>
+      <article class="card">
+        <h3><span lang="en">Savings tips & deals</span><span lang="de">Spartipps & Angebote</span></h3>
+        <p><span lang="en">Rarely used or overlapping subscriptions, cheaper yearly plans, current MyDealz deals for your subscriptions and a price search for Idealo and Geizhals.</span><span lang="de">Selten genutzte oder überlappende Abos, günstigere Jahrestarife, aktuelle MyDealz-Deals zu deinen Abos und eine Preissuche für Idealo und Geizhals.</span></p>
+      </article>
+      <article class="card">
+        <h3><span lang="en">Works everywhere</span><span lang="de">Läuft überall</span></h3>
+        <p><span lang="en">Installable app for Android, iOS and desktop – also offline. Native Android app planned.</span><span lang="de">Installierbare App für Android, iOS und Desktop – auch offline. Native Android-App geplant.</span></p>
+      </article>
+    </div>
+    <div class="gallery">
+      <figure class="frame"><img src="assets/screenshots/installments-light.webp" alt="Installment plans with progress, schedule and payoff simulator" loading="lazy"></figure>
+      <figure class="frame"><img src="assets/screenshots/insights-dark.webp" alt="Savings tips" loading="lazy"></figure>
+      <figure class="phone"><picture><source srcset="assets/screenshots/mobile-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/screenshots/mobile-light.webp" alt="FineNance on a phone" loading="lazy"></picture></figure>
     </div>
   </section>
 
@@ -197,7 +203,7 @@ docker compose exec app abo invite</code></pre>
 </main>
 
 <footer class="footer">
-  <div class="brand"><img src="assets/icons/icon.svg" alt="" width="26" height="26"><span>FineNance</span></div>
+  <div class="brand"><picture><source srcset="assets/icons/finenance-logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/icons/finenance-logo.svg" alt="FineNance" width="156" height="52"></picture></div>
   <nav>
     <a href="{{repo}}">GitHub</a>
     <a href="{{doc.roadmap}}">Roadmap</a>

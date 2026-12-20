@@ -19,10 +19,10 @@ const T = {
 /* ---------- SVG-Grafik ---------- */
 const xml = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
 const THEME = {
-  light: { text: "#0f0f11", muted: "#71717a", card: "#ffffff", stroke: "rgba(15,15,17,0.12)", track: "rgba(15,15,17,0.14)" },
-  dark: { text: "#f4f4f5", muted: "#a1a1aa", card: "#17171a", stroke: "rgba(244,244,245,0.12)", track: "rgba(244,244,245,0.16)" }
+  light: { text: "#182a25", muted: "#52635b", card: "#ffffff", stroke: "rgba(24,42,37,0.12)", track: "rgba(24,42,37,0.14)" },
+  dark: { text: "#dde9e2", muted: "#a1a1aa", card: "#20332a", stroke: "rgba(221,233,226,0.12)", track: "rgba(221,233,226,0.16)" }
 };
-const COLOR = { shipped: "#22c55e", now: "#8b5cf6", next: "#a78bfa", later: "#a1a1aa", exploring: "#a1a1aa" };
+const COLOR = { shipped: "#559977", now: "#398267", next: "#78a897", later: "#a1a1aa", exploring: "#a1a1aa" };
 const FONT = "Inter, 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif";
 
 // Zeilenumbruch nach geschätzter Zeichenbreite (13px fett ≈ 7.3px pro Zeichen)

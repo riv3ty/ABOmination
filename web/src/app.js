@@ -190,9 +190,11 @@ function render() {
   const openRates = insts.reduce((a, s) => a + s.remainingBase, 0);
   const lastEnd = insts.reduce((a, s) => (!a || s.endDate > a ? s.endDate : a), null);
   const perMonth = active.reduce((a, s) => a + s.monthly, 0);
-  const soon = active.filter(s => s.inDays <= 30).sort((a, b) => a.next - b.next);
+  const upcoming = [...active].sort((a, b) => a.next - b.next);
+  const soon = upcoming.filter(s => s.inDays <= 30);
   const soonSum = soon.reduce((a, s) => a + convert(s.due, s.currency), 0);
-  const first = soon[0];
+  const first = upcoming[0];
+  const deadline = remindersFor(active, settings).find(r => r.type === "cancel");
 
   // Kennzahlen als Bento-Kacheln (statische Kacheln, damit die Einblend-Animation nicht bei jedem Rendern neu startet)
   const top = [...active].sort((a, b) => b.monthly - a.monthly)[0];
@@ -204,20 +206,20 @@ function render() {
   $("#tHero").innerHTML = `
     <div>
       <div class="eyebrow">Übersicht · ${esc(dateLong)}</div>
-      <div class="eyebrow" style="margin-top:34px;color:var(--accent-ink)">Pro Monat</div>
+      <div class="eyebrow month-label">Pro Monat</div>
       <div class="display">${mb(perMonth)}</div>
       <p class="lede">${active.length
         ? `${active.length} aktive Abos und Ratenkäufe – zusammen <em>${mb(perMonth * 12)}</em> im Jahr.${top ? ` Der größte Posten ist ${esc(top.name)} mit ${mb(top.monthly)} pro Monat.` : ""}`
         : "Noch nichts erfasst. Lege dein erstes Abo an – ab dann siehst du hier, was wirklich jeden Monat abgeht."}</p>
     </div>
+    <div class="iboxes">
+      <div class="ibox"><span class="ic-c">${ICON.clock}</span><div><div class="k">Nächste Zahlung</div><div class="v${first && first.inDays <= settings.remindDays ? " warn" : ""}">${first ? `${esc(first.name)} · ${whenText(first.inDays)} fällig` : "Keine anstehend"}</div></div></div>
+      <div class="ibox"><span class="ic-c">${ICON.calendar}</span><div><div class="k">Kündigungsfristen</div><div class="v${deadline ? " warn" : ""}">${deadline ? esc(deadline.title) : "Keine Frist steht bald an"}</div></div></div>
+      <div class="ibox"><span class="ic-c">${ICON.bulb}</span><div><div class="k">Sparpotenzial</div><div class="v">${optTotal > 0 ? `bis zu ${mb(optTotal)}/Jahr` : "Keine Hinweise"}</div></div></div>
+    </div>
     ${mixTotal > 0 ? `<div class="mix"><div class="eyebrow">Verteilung nach Kategorie</div>
       <div class="mix-bar">${mixTop.map(([c, v]) => `<i style="flex:${v};background:${catColor(c)}" title="${esc(c)}: ${esc(mb(v))}"></i>`).join("")}${mixRest > 0.005 ? `<i style="flex:${mixRest};background:var(--line-strong)" title="Weitere: ${esc(mb(mixRest))}"></i>` : ""}</div>
-      <div class="mix-leg">${mixTop.map(([c, v]) => `<span><i style="background:${catColor(c)}"></i>${esc(c)} ${Math.round(v / mixTotal * 100)} %</span>`).join("")}${mixRest > 0.005 ? `<span><i style="background:var(--line-strong)"></i>Weitere ${Math.round(mixRest / mixTotal * 100)} %</span>` : ""}</div></div>` : "<div></div>"}
-    <div class="iboxes">
-      <div class="ibox"><span class="ic-c">${ICON.wallet}</span><div><div class="k">Aktive Abos</div><div class="v">${active.length}</div></div></div>
-      <div class="ibox"><span class="ic-c">${ICON.clock}</span><div><div class="k">Nächste Zahlung</div><div class="v">${first ? `${esc(first.name)} · ${whenText(first.inDays)}` : "keine anstehend"}</div></div></div>
-      <div class="ibox"><span class="ic-c">${ICON.bulb}</span><div><div class="k">Sparpotenzial</div><div class="v">${optTotal > 0 ? `bis zu ${mb(optTotal)}/Jahr` : "keine Hinweise"}</div></div></div>
-    </div>`;
+      <div class="mix-leg">${mixTop.map(([c, v]) => `<span><i style="background:${catColor(c)}"></i>${esc(c)} ${Math.round(v / mixTotal * 100)} %</span>`).join("")}${mixRest > 0.005 ? `<span><i style="background:var(--line-strong)"></i>Weitere ${Math.round(mixRest / mixTotal * 100)} %</span>` : ""}</div></div>` : ""}`;
   $("#tHero").classList.toggle("tall", insts.length > 0);
   $("#tYear").innerHTML = `<div class="tile-top"><span class="eyebrow">Pro Jahr</span><span class="ic-c">${ICON.trend}</span></div>
     <div><div class="num-serif">${mb(perMonth * 12)}</div><div class="muted small" style="margin-top:8px">hochgerechnet</div></div>`;
@@ -1692,7 +1694,6 @@ export async function loadDemoData(url = "./demo-data.json") {
 /* ================= Design: Icons, Zeitleiste, Effekte ================= */
 const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const ICON = {
-  wallet: svg('<path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-3"/><path d="M21 10h-5a2 2 0 0 0 0 4h5z"/>'),
   calendar: svg('<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/>'),
   clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
   trend: svg('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
@@ -1840,6 +1841,7 @@ function applyLayout() {
     el.querySelector(":scope > .tile-edit")?.remove();
     if (editing) el.insertAdjacentHTML("afterbegin", tileEditHtml(TILES.find(t => t.id === id), l, off));
   }
+  $("#tOpen").after($("#reminders"));
 }
 const GRIP = svg('<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>');
 const EYE = svg('<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>');

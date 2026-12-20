@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://github.com/riv3ty/ABOmination/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/riv3ty/ABOmination/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/riv3ty/ABOmination/pkgs/container/abomination"><img alt="Docker-Image" src="https://img.shields.io/badge/docker-ghcr.io%2Friv3ty%2Fabomination-2496ED?logo=docker&logoColor=white"></a>
-  <a href="https://riv3ty.github.io/ABOmination/"><img alt="Website" src="https://img.shields.io/badge/website-live--demo-8b5cf6"></a>
+  <a href="https://riv3ty.github.io/ABOmination/"><img alt="Website" src="https://img.shields.io/badge/website-live--demo-164a3a"></a>
   <a href="LICENSE"><img alt="Lizenz: privat kostenlos" src="https://img.shields.io/badge/lizenz-privat%20kostenlos-lightgrey"></a>
 </p>
 

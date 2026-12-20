@@ -9,8 +9,8 @@ export const CYCLES = {
 };
 export const STATUS = { active: "Aktiv", paused: "Pausiert", cancelled: "Gekündigt", done: "Abbezahlt" };
 export const USAGE = { often: "Oft", sometimes: "Manchmal", rarely: "Selten" };
-// Kategorie-Farben: gedämpft, auf Violett und Neutraltöne beschränkt (passt zum strengen Farbschema)
-export const PALETTE = ["#8b5cf6","#c4b5fd","#71717a","#a78bfa","#a1a1aa","#6d28d9","#52525b","#7c3aed","#d8b4fe","#78716c"];
+// Gedämpfte Kategorie-Farben für Diagramme im hellen und dunklen Design.
+export const PALETTE = ["#4d8b71","#a0b9ab","#8c7862","#78a897","#a78c67","#427867","#7e9683","#568899","#b47c72","#78838c"];
 export const CURRENCIES = ["EUR","USD","GBP","CHF","PLN","CZK","SEK","NOK","DKK","HUF","CAD","AUD","JPY","TRY"];
 // Näherungswerte, falls keine Live-Kurse geladen werden konnten (1 EUR = x Fremdwährung)
 export const FALLBACK_RATES = { EUR:1, USD:1.17, GBP:0.86, CHF:0.94, PLN:4.25, CZK:24.3, SEK:11, NOK:11.7, DKK:7.46, HUF:395, CAD:1.61, AUD:1.78, JPY:172, TRY:48 };

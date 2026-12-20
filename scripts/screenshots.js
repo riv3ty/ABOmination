@@ -9,7 +9,8 @@ import { demoData } from "./demo-data.js";
 
 const REPO = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(REPO, "docs/screenshots");
-const APP = pathToFileURL(path.join(REPO, "dist/index.html")).href;
+// Optional: den gebauten lokalen Modus über HTTP statt file:// aufnehmen.
+const APP = process.env.SCREENSHOT_URL || pathToFileURL(path.join(REPO, "dist/index.html")).href;
 const CHROME = process.env.CHROME_PATH || [
   "C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome", "/usr/bin/chromium",
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -53,6 +54,7 @@ try {
     await theme(t);
     await page.evaluate(() => scrollTo(0, 0));
     await shot(`dashboard-${t}`, { clip: { x: 0, y: 0, width: 1440, height: 1100 } });
+    await shot(`month-${t}`, { el: "#tHero" });
   }
   await theme("light");
   await page.click("#instList .inst-item .inst-head");                                   // ersten Ratenkauf aufklappen
