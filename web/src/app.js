@@ -367,9 +367,16 @@ function instCardHtml(s, idx) {
   const loanLine = s.loan
     ? `Kaufpreis ${money(s.principal, cur)}${s.interestRate > 0 ? ` · ${String(s.interestRate).replace(".", ",")} % p. a.` : " · zinslos"}` : "";
   const cols = mdl.hasLoan;
-  const sched = `<div class="sched-wrap"><table class="sched"><thead><tr><th>#</th><th>Datum</th><th class="num">Rate</th>${cols ? `<th class="num">Zinsen</th><th class="num">Tilgung</th><th class="num">Restschuld</th>` : ""}<th></th></tr></thead><tbody>`
-    + mdl.rows.map(r => `<tr class="r-${r.status}"><td>${r.j}</td><td>${fmtDate(r.date)}</td><td class="num">${money(r.pay, cur)}</td>${cols ? `<td class="num">${money(r.interest, cur)}</td><td class="num">${money(r.princ, cur)}</td><td class="num">${money(r.bal, cur)}</td>` : ""}`
-      + `<td>${{ paid: "✅", partial: "◐", next: "➡️", open: "" }[r.status]}</td></tr>`).join("") + `</tbody></table></div>`;
+  const sched = `<div class="sched-wrap"><table class="sched"><thead><tr><th>#</th><th>Datum</th><th class="num">Rate</th><th>Zahlung</th>${cols ? `<th class="num">Zinsen</th><th class="num">Tilgung</th><th class="num">Restschuld</th>` : ""}</tr></thead><tbody>`
+    + mdl.rows.map(r => {
+      const date = toISO(r.date);
+      const payment = r.marked
+        ? `<span>Bezahlt</span> <button type="button" class="btn small" data-rate-date="${date}" aria-label="Markierung für Rate ${r.j} zurücknehmen">Rückgängig</button>`
+        : r.status !== "paid" && (s.state === "active" || s.state === "paused")
+          ? `<button type="button" class="btn small" data-rate-date="${date}" aria-label="Rate ${r.j} als bereits bezahlt markieren">Bereits bezahlt</button>`
+          : r.status === "paid" ? "Bezahlt" : "Offen";
+      return `<tr class="r-${r.status}"><td>${r.j}</td><td>${fmtDate(r.date)}</td><td class="num">${money(r.pay, cur)}</td><td class="sched-payment">${payment}</td>${cols ? `<td class="num">${money(r.interest, cur)}</td><td class="num">${money(r.princ, cur)}</td><td class="num">${money(r.bal, cur)}</td>` : ""}</tr>`;
+    }).join("") + `</tbody></table></div>`;
   const facts = [];
   if (mdl.hasLoan) {
     facts.push(`Zinsen bisher gezahlt: <b>${money(mdl.intPaid, cur)}</b> · noch offen: <b>${money(mdl.intOpen, cur)}</b> · insgesamt ${money(mdl.intTotal, cur)}`);
@@ -395,7 +402,7 @@ function instCardHtml(s, idx) {
       ${nextLine ? `<div class="small" style="margin-top:4px">${nextLine}</div>` : ""}
       ${dots}
     </button>
-    <div class="inst-detail"><div class="inst-detail-in">
+    <div class="inst-detail"${open ? "" : " inert"}><div class="inst-detail-in">
       ${facts.map(f => `<p class="small">${f}</p>`).join("")}${sim}${sched}
       <div class="inst-actions"><button class="btn small" data-edit-inst="${esc(s.id)}">Bearbeiten</button> <button class="btn small danger" data-del-inst="${esc(s.id)}">Ratenkauf entfernen</button></div>
     </div></div>
@@ -412,7 +419,7 @@ function renderInstallments(all) {
   const rank = { active: 0, paused: 1, done: 2, cancelled: 3 };
   const list = items.filter(s => instFilter === "all" || (instFilter === "run" ? isRun(s) : s.state === "done"))
     .sort((a, b) => rank[a.state] - rank[b.state] || a.next - b.next || a.name.localeCompare(b.name, "de"));
-  const sig = JSON.stringify([instFilter, settings.base, list.map(s => [s.id, s.name, s.price, s.currency, s.paidAmt, s.remaining, s.state, +s.next, s.principal, s.interestRate, s.account, s.totalPayments, s.category])]);
+  const sig = JSON.stringify([instFilter, settings.base, list.map(s => [s.id, s.name, s.price, s.currency, s.paidAmt, s.remaining, s.state, +s.next, s.principal, s.interestRate, s.account, s.totalPayments, s.category, s.nextDate, s.cycle, s.paidCount, s.paidAmount, s.paidInstallments, s.schedule.start])]);
   if (sig === instSig && $("#instList").children.length) return;                       // nichts geändert: Anzeige und Animation nicht neu starten
   instSig = sig; instData.clear();
 
@@ -469,10 +476,25 @@ $("#instCard").addEventListener("click", e => {
   const del = e.target.closest("[data-del-inst]"), edit = e.target.closest("[data-edit-inst]");
   if (del) { removeSub(del.dataset.delInst); return; }
   if (edit) { openDlg(edit.dataset.editInst); return; }
+  const payment = e.target.closest("[data-rate-date]");
+  if (payment) {
+    const id = payment.closest(".inst-item").dataset.id, date = payment.dataset.rateDate;
+    const s = instData.get(id)?.s;
+    if (!s) return;
+    const scroll = payment.closest(".sched-wrap");
+    const top = scroll.scrollTop, left = scroll.scrollLeft;
+    setInstallmentPaid(s, date, !s.paidInstallments.includes(date));
+    const updated = $(`#instList .inst-item[data-id="${id}"]`);
+    const table = updated?.querySelector(".sched-wrap");
+    if (table) { table.scrollTop = top; table.scrollLeft = left; }
+    (updated?.querySelector(`[data-rate-date="${date}"]`) || $("#instTabs .seg.active"))?.focus({ preventScroll: true });
+    return;
+  }
   const head = e.target.closest(".inst-head");
   if (head) {
     const item = head.closest(".inst-item"), open = !item.classList.contains("open");
     item.classList.toggle("open", open); head.setAttribute("aria-expanded", open);
+    item.querySelector(".inst-detail").inert = !open;
     open ? instOpen.add(item.dataset.id) : instOpen.delete(item.dataset.id);
   }
 });
@@ -866,14 +888,27 @@ function checkReminders() {
   }
 }
 
-// „Bereits bezahlt“: Termin bis einschließlich `date` als erledigt merken (Abo springt zum nächsten Termin,
-// bei Raten zählt die Rate als bezahlt). Rückgängig über den Hinweis oder „zurücksetzen“ in der Tabelle.
+// Bei Abos gelten Termine bis einschließlich `date` als erledigt.
 function setPaidThrough(id, paidThrough) {
   subs = subs.map(x => x.id === id ? { ...x, paidThrough, updatedAt: Date.now() } : x);
   save(); render();
 }
+function setInstallmentPaid(s, date, paid) {
+  const previous = s.paidInstallments || [];
+  if (previous.includes(date) === paid) return;
+  const paidInstallments = paid ? [...previous, date].sort() : previous.filter(day => day !== date);
+  if ((paid && s.remaining === 1 && instFilter === "run") || (!paid && s.state === "done" && instFilter === "done")) instFilter = "all";
+  subs = subs.map(item => item.id === s.id ? { ...item, paidInstallments, updatedAt: Date.now() } : item);
+  save(); render();
+  showToast(paid ? "✓" : "↶", `${s.name} · ${fmtDate(parseISO(date))}: ${paid ? "Rate bezahlt" : "Markierung zurückgenommen"}`);
+}
 function markPaid(id, date) {
   const s = subs.find(x => x.id === id); if (!s) return;
+  if (s.kind === "installment") {
+    const [current] = computeView([s], convert);
+    if (current.state === "active" && toISO(current.next) === date) setInstallmentPaid(current, date, true);
+    return;
+  }
   const prev = s.paidThrough || "";
   setPaidThrough(id, date > prev ? date : prev);
   showToast("✓", `${s.name} als bezahlt markiert`, "Rückgängig", () => setPaidThrough(id, prev));
@@ -1000,9 +1035,11 @@ form.addEventListener("submit", e => {
       return;
     }
   }
+  const old = editId ? subs.find(s => s.id === editId) : null;
   const item = normalizeSub({
     updatedAt: Date.now(),
-    paidThrough: editId ? subs.find(s => s.id === editId)?.paidThrough : "",      // „Bereits bezahlt“ beim Bearbeiten behalten
+    paidThrough: old?.paidThrough,
+    paidInstallments: old?.paidInstallments,
     id: editId || uid(), name: f.name.trim(), price: parseFloat(f.price), cycle: f.cycle, currency: f.currency,
     nextDate: f.nextDate, category: f.category.trim(), status: f.status,
     noticeDays: parseInt(f.noticeDays), payment: readListValue(form.elements.payment), notes: f.notes.trim(), account: readListValue(form.elements.account),
@@ -1014,7 +1051,6 @@ form.addEventListener("submit", e => {
     usage: f.usage, yearlyAlt: parseFloat(f.yearlyAlt)
   });
   if (!item) return;
-  const old = editId ? subs.find(s => s.id === editId) : null;
   if (old) {
     if (old.status !== "cancelled" && item.status === "cancelled") trackCancel(old);
     if (old.cycle !== "yearly" && item.cycle === "yearly" && old.kind !== "installment") ach.cycleUpgrades++;

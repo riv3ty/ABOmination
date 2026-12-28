@@ -9,7 +9,7 @@ export function computeReminders(list, settings, t = today()) {
     if (s.inDays <= settings.remindDays)
       out.push({ key: `${s.id}|${toISO(s.next)}|pay`, type: "pay", subId: s.id, date: toISO(s.next), icon: "🔔", days: s.inDays,
         title: `${s.name}: ${s.inst ? "Rate" : "Zahlung"} ${whenText(s.inDays)}`,
-        body: `${money(s.due, s.currency)} am ${fmtDate(s.next)}${s.inst ? ` (Rate ${s.paid + 1} von ${s.totalPayments})` : ""}` });
+        body: `${money(s.due, s.currency)} am ${fmtDate(s.next)}${s.inst ? ` (Rate ${s.nextRate} von ${s.totalPayments})` : ""}` });
     if (!s.inst && s.noticeDays > 0) {
       const dl = addDays(s.next, -s.noticeDays), d = daysBetween(t, dl);
       if (d >= 0 && d <= settings.noticeRemind)

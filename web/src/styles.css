@@ -186,9 +186,10 @@ input[readonly]{opacity:.75;cursor:default}
 .sim{background:var(--bg);border-radius:10px;padding:10px 12px;margin:10px 0}
 .sim input[type=range]{padding:0;border:0;background:none;accent-color:var(--accent);margin:8px 0 4px}
 .sim-out{font-size:13px}
-.sched-wrap{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+.sched-wrap{max-height:230px;overflow:auto;scroll-padding-top:32px;border:1px solid var(--line);border-radius:8px;margin-top:8px}
 .sched{font-size:12.5px}
 .sched th,.sched td{padding:5px 8px}
+.sched-payment{white-space:nowrap}
 .sched th{position:sticky;top:0;background:var(--card)}
 .sched tr.r-paid td{color:var(--muted)}
 .sched tr.r-next td{font-weight:600;background:color-mix(in srgb,var(--accent) 10%,transparent)}
@@ -212,7 +213,8 @@ input[readonly]{opacity:.75;cursor:default}
 .ach-ic{font-size:22px;line-height:1.1;flex:none}
 .ach-card b{display:block;font-size:14px}
 .ach-card .muted{font-size:12.5px}
-.toast-wrap{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:200;max-width:min(340px,calc(100vw - 32px))}
+.toast-wrap{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:200;max-width:min(340px,calc(100vw - 32px));pointer-events:none}
+.toast-wrap button{pointer-events:auto}
 .toast{background:var(--glass);border:1px solid var(--accent);border-radius:16px;padding:10px 14px;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;animation:toastIn .25s ease-out;
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .toast .ach-ic{font-size:26px}

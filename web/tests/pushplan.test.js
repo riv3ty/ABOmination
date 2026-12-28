@@ -38,6 +38,15 @@ describe("Push-Erinnerungsplan", () => {
     expect(plan[0].body).toMatch(/Rate 3 von 3/);
   });
 
+  it("plant für einzeln bezahlte Raten keine Push-Erinnerung", () => {
+    const plan = buildPushPlan(view([
+      { id: "r", name: "Sofa", kind: "installment", price: 100, cycle: "monthly", nextDate: "2026-11-05",
+        totalPayments: 3, paidInstallments: ["2026-12-05"] }
+    ]), S, T, 120);
+    expect(plan.map(p => p.tag)).toEqual(["pay-r-2026-11-05", "pay-r-2027-01-05"]);
+    expect(plan[1].body).toMatch(/Rate 3 von 3/);
+  });
+
   it("„am selben Tag“ und begrenzter Zeitraum", () => {
     const plan = buildPushPlan(view([{ id: "w", name: "Woche", price: 2, cycle: "weekly", nextDate: "2026-11-02" }]), { ...S, remindDays: 0 }, T, 14);
     expect(plan.map(p => fmt(p.at))).toEqual(["2.11. 9:00", "9.11. 9:00"]);

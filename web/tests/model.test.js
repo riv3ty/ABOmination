@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { normalizeSub, clean, computeView, catName, catColor } from "../src/lib/model.js";
+import { normalizeSub, clean, computeView, openInstallments, catName, catColor } from "../src/lib/model.js";
+import { instModel } from "../src/lib/loan.js";
+import { monthlyCommitments } from "../src/lib/budget.js";
 import { convertWith, money } from "../src/lib/money.js";
 import { parseISO, toISO } from "../src/lib/dates.js";
 
@@ -115,6 +117,30 @@ describe("Bereits bezahlt (paidThrough)", () => {
     expect(sub({ paidThrough: "morgen" }).paidThrough).toBe("");
     const [v] = computeView([sub({ nextDate: "2026-03-20", paidThrough: "2026-02-01" })], toEur, T);
     expect(toISO(v.next)).toBe("2026-03-20");
+  });
+});
+
+describe("Einzelne Raten als bezahlt markieren", () => {
+  const plan = sub({ kind: "installment", totalPayments: 5, paidCount: 1, price: 140,
+    nextDate: "2026-03-31", paidInstallments: ["2026-04-30", "2026-04-30", "2026-05-30", "ungültig"] });
+
+  it("lässt frühere Raten offen und überspringt nur die markierte Rate", () => {
+    const [v] = computeView([plan], toEur, T);
+    expect(v).toMatchObject({ paid: 2, remaining: 3, remainingAmt: 420, nextRate: 2 });
+    expect(instModel(v).rows.map(r => r.status)).toEqual(["paid", "next", "paid", "open", "open"]);
+    expect([...openInstallments(v)].map(r => [r.number, toISO(r.date)]))
+      .toEqual([[2, "2026-03-31"], [4, "2026-05-31"], [5, "2026-06-30"]]);
+    expect(monthlyCommitments([plan], "2026-03", toEur)).toBe(140);
+    expect(monthlyCommitments([plan], "2026-04", toEur)).toBe(0);
+    expect(monthlyCommitments([{ ...plan, paidInstallments: [] }], "2026-04", toEur)).toBe(140);
+  });
+
+  it("zählt eine vergangene Markierung nur einmal und berücksichtigt eine Teilrate am Ende", () => {
+    const [past] = computeView([plan], toEur, parseISO("2026-05-01"));
+    expect(past).toMatchObject({ paid: 3, remaining: 2, nextRate: 4 });
+    const partial = sub({ kind: "installment", totalPayments: 4, price: 100, paidAmount: 130,
+      nextDate: "2026-03-20", paidInstallments: ["2026-05-20"] });
+    expect(computeView([partial], toEur, T)[0]).toMatchObject({ paidAmt: 200, remainingAmt: 200, due: 100, endDate: parseISO("2026-04-20") });
   });
 });
 
