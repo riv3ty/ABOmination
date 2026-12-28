@@ -6,12 +6,14 @@ export function monthlyCommitments(subs, month, convert) {
   const start = parseISO(month + "-01");
   const end = addCycle(start, "monthly", 1);
   const active = subs.filter(sub => sub.status === "active");
-  const installments = active.filter(sub => sub.kind === "installment");
+  // Für das Budget zählt der vereinbarte Fälligkeitsmonat, auch bei Vorauszahlung.
+  const installments = active.filter(sub => sub.kind === "installment")
+    .map(sub => ({ ...sub, paidThrough: "", paidInstallments: [] }));
   const atStart = computeView(installments, convert, start);
   const atEnd = computeView(installments, convert, end);
 
-  // Abos bleiben als Monatsdurchschnitt im Budget. Bei Raten zählt der Teil
-  // der Restschuld, der durch fällige Zahlungen im gewählten Monat abnimmt.
+  // Abos bleiben als Monatsdurchschnitt im Budget. Die Differenz der geplanten
+  // Restbeträge ergibt die Summe der im Monat fälligen Raten.
   const subscriptions = active.filter(sub => sub.kind !== "installment")
     .reduce((sum, sub) => sum + convert(sub.price * CYCLES[sub.cycle].perMonth, sub.currency), 0);
   return atStart.reduce((sum, sub, i) =>

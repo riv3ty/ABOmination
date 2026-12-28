@@ -23,6 +23,15 @@ describe("Abos und Raten im Monatsbudget", () => {
     expect(monthlyCommitments(subs, "2026-03", eur)).toBe(10);
   });
 
+  it("belastet bei Vorauszahlung weiterhin den Fälligkeitsmonat und nur diesen", () => {
+    const lastRate = normalizeSub({ ...ps5, nextDate: "2026-01-01", totalPayments: 3, price: 175 });
+    for (const plan of [lastRate, { ...lastRate, paidInstallments: ["2026-01-01"] }, { ...lastRate, paidThrough: "2026-01-01" }]) {
+      expect(monthlyCommitments([plan], "2025-12", eur)).toBe(0);
+      expect(1000 - monthlyCommitments([plan], "2026-01", eur)).toBe(825);
+      expect(1000 - monthlyCommitments([plan], "2026-02", eur)).toBe(1000);
+    }
+  });
+
   it("addiert mehrere fällige Wochenraten einschließlich einer Teilrate", () => {
     const weekly = normalizeSub({ ...ps5, cycle: "weekly", nextDate: "2026-02-22", price: 100, totalPayments: 6, paidAmount: 50 });
     expect(monthlyCommitments([weekly], "2026-02", eur)).toBe(100);

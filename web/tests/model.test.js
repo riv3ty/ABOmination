@@ -131,7 +131,7 @@ describe("Einzelne Raten als bezahlt markieren", () => {
     expect([...openInstallments(v)].map(r => [r.number, toISO(r.date)]))
       .toEqual([[2, "2026-03-31"], [4, "2026-05-31"], [5, "2026-06-30"]]);
     expect(monthlyCommitments([plan], "2026-03", toEur)).toBe(140);
-    expect(monthlyCommitments([plan], "2026-04", toEur)).toBe(0);
+    expect(monthlyCommitments([plan], "2026-04", toEur)).toBe(140);
     expect(monthlyCommitments([{ ...plan, paidInstallments: [] }], "2026-04", toEur)).toBe(140);
   });
 
