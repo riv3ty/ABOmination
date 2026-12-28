@@ -13,7 +13,7 @@ import { buildIcs } from "./lib/ics.js";
 import { analyzeStatement } from "./lib/bank.js";
 import { buildBackup, parseBackup } from "./lib/backup.js";
 import { KEYS, mergeAch } from "./lib/merge.js";
-import { mergeBookings, monthlyBookings, normalizeBooking } from "./lib/budget.js";
+import { mergeBookings, monthlyBookings, monthlyCommitments, normalizeBooking } from "./lib/budget.js";
 import { evaluate, formatNumber } from "./lib/calc.js";
 import { pushSupported, needsInstall, newPushKey, storeDeviceKey, currentSubscription, enablePush, disablePush, pushStatus, uploadSchedule, sendTest } from "./push.js";
 import { buildPushPlan } from "./lib/pushplan.js";
@@ -257,7 +257,7 @@ function render() {
     + (subs.some(s => !s.account) && accs.length ? `<option value="${NO_ACC_FILTER}"${curAcc === NO_ACC_FILTER ? " selected" : ""}>Ohne Bankkonto</option>` : "");
   renderAccounts(active);
   renderInstallments(all);
-  renderSalary(perMonth);
+  renderSalary();
 
   const q = $("#q").value.trim().toLowerCase(), fs = $("#fStatus").value, fc = $("#fCat").value, fk = $("#fKind").value, fa = $("#fAcc").value;
   const list = all.filter(s =>
@@ -655,8 +655,8 @@ $("#listItems").addEventListener("click", e => {
 /* ================= Gehalt: Brutto-Netto (lib/salary.js) und was nach Abos übrig bleibt ================= */
 const eur = v => money(v, "EUR");
 const pctFmt = v => v.toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " %";
-const fixedMonthlyEur = () => convert(view().filter(s => s.state === "active").reduce((a, s) => a + s.monthly, 0), settings.base, "EUR");
-function renderSalary(perMonth) {
+const fixedMonthlyEur = month => monthlyCommitments(subs, month, (amount, currency) => convert(amount, currency, "EUR"));
+function renderSalary() {
   const el = $("#tSalary");
   const month = budgetMonth || toISO(today()).slice(0, 7);
   const monthly = monthlyBookings(bookings, month);
@@ -667,7 +667,8 @@ function renderSalary(perMonth) {
     el.innerHTML = head + `<div class="sal-empty"><p class="muted">Trag dein Bruttogehalt ein: FineNance rechnet dein Netto aus – Lohnsteuer, Soli, Kirchensteuer und Sozialabgaben wie der Rechner des Finanzministeriums – und zeigt, wie viel von deinem Monatsbudget übrig bleibt.</p></div>` + bookingSection;
     return;
   }
-  const m = calcSalary(income).month, fix = perMonth === undefined ? fixedMonthlyEur() : convert(perMonth, settings.base, "EUR");
+  const m = calcSalary(income).month;
+  const fix = fixedMonthlyEur(month);
   const recurringLeft = leftover(m.net, fix).left;
   const left = recurringLeft + monthly.balance;
   const share = (v, of) => (of > 0 ? Math.round(v / of * 100) : 0) + " %";
@@ -807,8 +808,10 @@ function renderSalOut(v) {
   const out = $("#salOut");
   const sum = $("#salSum");
   if (!(v.gross > 0)) { out.innerHTML = `<p class="muted small" style="margin:0">Gib dein Bruttogehalt ein – das Ergebnis erscheint sofort hier.</p>`; sum.textContent = ""; return; }
-  const r = calcSalary(v), m = r.month, y = r.year, fix = fixedMonthlyEur(), left = leftover(m.net, fix).left;
-  const monthly = monthlyBookings(bookings, toISO(today()).slice(0, 7));
+  const month = toISO(today()).slice(0, 7);
+  const r = calcSalary(v), m = r.month, y = r.year, fix = fixedMonthlyEur(month), left = leftover(m.net, fix).left;
+  const annualFix = convert(view().filter(s => s.state === "active").reduce((sum, s) => sum + s.monthly, 0) * 12, settings.base, "EUR");
+  const monthly = monthlyBookings(bookings, month);
   const currentLeft = left + monthly.balance;
   sum.innerHTML = `<span>Netto <b>${eur(m.net)}</b></span><span>Restbudget <b>${eur(currentLeft)}</b></span>`;
   const row = (label, k, cls = "") => `<tr class="${cls}"><th>${label}</th><td>${eur(m[k])}</td><td>${eur(y[k])}</td></tr>`;
@@ -823,8 +826,8 @@ function renderSalOut(v) {
     ${row("Rentenversicherung" + rate(r.rates.rv), "rv", "sub")}${r.kind === "minijob" ? "" : row("Arbeitslosenversicherung" + rate(r.rates.av), "av", "sub")}
     ${row("Sozialabgaben", "social", "sum")}
     ${row("Netto", "net", "net")}
-    <tr class="sub"><th>Abos &amp; Raten</th><td>${eur(fix)}</td><td>${eur(fix * 12)}</td></tr>
-    <tr class="sum"><th>Übrig vor Einzelbuchungen</th><td>${eur(left)}</td><td>${eur(left * 12)}</td></tr>
+    <tr class="sub"><th>Abos &amp; Raten</th><td>${eur(fix)}</td><td>${eur(annualFix)}</td></tr>
+    <tr class="sum"><th>Übrig vor Einzelbuchungen</th><td>${eur(left)}</td><td>${eur(leftover(y.net, annualFix).left)}</td></tr>
     ${monthly.entries.length ? `<tr class="sub"><th>Einmalige Buchungen · aktueller Monat</th><td>${signedEuro(monthly.balance)}</td><td>—</td></tr>
     <tr class="sum"><th>Restbudget · aktueller Monat</th><td>${eur(currentLeft)}</td><td>—</td></tr>` : ""}
   </tbody></table>`

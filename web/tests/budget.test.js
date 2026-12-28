@@ -1,11 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { mergeBookings, monthlyBookings, normalizeBooking } from "../src/lib/budget.js";
+import { mergeBookings, monthlyBookings, monthlyCommitments, normalizeBooking } from "../src/lib/budget.js";
 import { buildBackup, parseBackup } from "../src/lib/backup.js";
 import { KEYS, mergeData } from "../src/lib/merge.js";
+import { normalizeSub } from "../src/lib/model.js";
 
 const sale = { id: "sale", name: "eBay-Verkauf", type: "income", cents: 10000, date: "2026-11-02", updatedAt: 1 };
 const bill = { id: "bill", name: "Reparatur", type: "expense", cents: 3599, date: "2026-11-30", updatedAt: 2 };
 const deleted = { id: "sale", removed: true, updatedAt: 3 };
+
+describe("Abos und Raten im Monatsbudget", () => {
+  const eur = amount => amount;
+  const ps5 = normalizeSub({
+    id: "ps5", name: "PS5", kind: "installment", cycle: "monthly", nextDate: "2025-11-30",
+    price: 140, totalPayments: 5, paidCount: 2
+  });
+
+  it("zieht die letzte Rate im Januar ab und gibt im März 140 € frei", () => {
+    const annual = normalizeSub({ id: "annual", name: "Jahresabo", cycle: "yearly", nextDate: "2026-07-01", price: 120 });
+    const subs = [ps5, annual];
+    expect(monthlyCommitments(subs, "2026-01", eur)).toBe(150);
+    expect(monthlyCommitments(subs, "2026-02", eur)).toBe(10);
+    expect(monthlyCommitments(subs, "2026-03", eur)).toBe(10);
+  });
+
+  it("addiert mehrere fällige Wochenraten einschließlich einer Teilrate", () => {
+    const weekly = normalizeSub({ ...ps5, cycle: "weekly", nextDate: "2026-02-22", price: 100, totalPayments: 6, paidAmount: 50 });
+    expect(monthlyCommitments([weekly], "2026-02", eur)).toBe(100);
+    expect(monthlyCommitments([weekly], "2026-03", eur)).toBe(450);
+    expect(monthlyCommitments([weekly], "2026-04", eur)).toBe(0);
+    expect(monthlyCommitments([{ ...weekly, status: "paused" }], "2026-03", eur)).toBe(0);
+  });
+});
 
 describe("Einmalige Buchungen", () => {
   it("verrechnet Einnahmen und Ausgaben centgenau nur im jeweiligen Kalendermonat", () => {

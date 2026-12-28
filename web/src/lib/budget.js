@@ -1,5 +1,22 @@
-import { parseISO, toISO } from "./dates.js";
-import { ISO_DATE, SAFE_ID } from "./model.js";
+import { CYCLES } from "./constants.js";
+import { addCycle, parseISO, toISO } from "./dates.js";
+import { computeView, ISO_DATE, SAFE_ID } from "./model.js";
+
+export function monthlyCommitments(subs, month, convert) {
+  const start = parseISO(month + "-01");
+  const end = addCycle(start, "monthly", 1);
+  const active = subs.filter(sub => sub.status === "active");
+  const installments = active.filter(sub => sub.kind === "installment");
+  const atStart = computeView(installments, convert, start);
+  const atEnd = computeView(installments, convert, end);
+
+  // Abos bleiben als Monatsdurchschnitt im Budget. Bei Raten zählt der Teil
+  // der Restschuld, der durch fällige Zahlungen im gewählten Monat abnimmt.
+  const subscriptions = active.filter(sub => sub.kind !== "installment")
+    .reduce((sum, sub) => sum + convert(sub.price * CYCLES[sub.cycle].perMonth, sub.currency), 0);
+  return atStart.reduce((sum, sub, i) =>
+    sum + convert(sub.remainingAmt - atEnd[i].remainingAmt, sub.currency), subscriptions);
+}
 
 export function normalizeBooking(entry) {
   if (!entry || typeof entry.id !== "string" || !SAFE_ID.test(entry.id)) return null;
